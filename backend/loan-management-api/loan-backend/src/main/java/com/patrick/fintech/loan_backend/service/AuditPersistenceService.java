@@ -17,6 +17,8 @@ import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
@@ -53,12 +55,6 @@ public class AuditPersistenceService {
 
     private static final Map<String, String> GEO_CACHE = new ConcurrentHashMap<>();
 
-    // Both overloads are @Async entry points in their own right — per the class
-    // javadoc,
-    // one calling the other via `this` would bypass the proxy and run inline, so
-    // instead
-    // each is annotated separately and both delegate to the private, non-async
-    // doPersist().
     /**
      * Persist in the caller's transaction when one exists. This is critical for
      * financial mutations such as loan approval: REQUIRES_NEW would suspend the
@@ -77,7 +73,7 @@ public class AuditPersistenceService {
     public void persist(Long orgId, Long actorId, String action, String entityType, String entityId,
             String description, String before, String after, String ip, String ua) {
         String location = geolocationEnabled ? geolocate(ip) : null;
-        doPersist(orgId, actorId, action, entityType, entityId, description, before, after, ip, ua, null, location);
+        doPersist(orgId, actorId, action, entityType, entityId, description, before, after, ip, ua, null, location, LocalDateTime.now(), null);
     }
 
     @Transactional(propagation = Propagation.REQUIRED)
@@ -85,12 +81,21 @@ public class AuditPersistenceService {
             String description, String before, String after, String ip, String ua,
             String moduleOverride) {
         String location = geolocationEnabled ? geolocate(ip) : null;
-        doPersist(orgId, actorId, action, entityType, entityId, description, before, after, ip, ua, moduleOverride, location);
+        doPersist(orgId, actorId, action, entityType, entityId, description, before, after, ip, ua, moduleOverride, location, LocalDateTime.now(), null);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRED)
+    public void persist(Long orgId, Long actorId, String action, String entityType, String entityId,
+            String description, String before, String after, String ip, String ua, String moduleOverride,
+            LocalDateTime timestamp, String deviceLabel) {
+        String location = geolocationEnabled ? geolocate(ip) : null;
+        doPersist(orgId, actorId, action, entityType, entityId, description, before, after, ip, ua,
+                moduleOverride, location, timestamp, deviceLabel);
     }
 
     private void doPersist(Long orgId, Long actorId, String action, String entityType, String entityId,
             String description, String before, String after, String ip, String ua,
-            String moduleOverride, String location) {
+            String moduleOverride, String location, LocalDateTime recordedAt, String deviceLabel) {
         try {
             // Serialize hash-chain writers. Without this database lock, two concurrent
             // async audit writers can read the same previous hash and create a fork in
@@ -129,53 +134,25 @@ public class AuditPersistenceService {
             // persisted on the audit row. Previously @PrePersist could generate a
             // second timestamp after the hash had already been calculated, making
             // an otherwise untouched entry fail verification.
-            java.time.LocalDateTime auditTimestamp = java.time.LocalDateTime.now();
-            String timestamp = auditTimestamp.toString();
-
-            String entryHash = AuditHashChain.hashFor(
-                    previousHash,
-                    org != null ? org.getId() : null,
-                    actor != null ? actor.getId() : null,
-                    action,
-                    entityType,
-                    entityId,
-                    description,
-                    before,
-                    after,
-                    ip,
-                    ua,
-                    module,
-                    timestamp);
-
-            auditLogRepo.save(AuditLog.builder()
+            LocalDateTime auditTimestamp = recordedAt.truncatedTo(ChronoUnit.MICROS);
+            AuditLog entry = AuditLog.builder()
                     .organization(org).user(actor).action(action)
                     .entityType(entityType).entityId(entityId)
                     .description(description).beforeValue(before).afterValue(after)
-                    .ipAddress(ip).userAgent(ua)
+                    .ipAddress(ip).userAgent(ua).deviceLabel(actorId == null ? null : deviceLabel)
                     .operatingSystem(os).browser(browser)
                     .location(location).module(module)
                     .timestamp(auditTimestamp)
-                    .previousHash(previousHash).entryHash(entryHash)
-                    .build());
+                    .previousHash(previousHash)
+                    .build();
+            entry.setEntryHash(AuditHashChain.hashFor(previousHash, entry));
+            auditLogRepo.save(entry);
         } catch (Exception e) {
             // Audit is a financial-control record. In production, a failed audit write
             // must roll back the business transaction rather than silently creating a
             // financial event with no durable evidence.
             log.error("AUDIT WRITE FAILED - transaction must not be considered successful", e);
             throw new IllegalStateException("Unable to persist mandatory audit record", e);
-        }
-    }
-
-    private String sha256(String input) {
-        try {
-            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
-            byte[] hash = md.digest(input.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            StringBuilder sb = new StringBuilder();
-            for (byte b : hash)
-                sb.append(String.format("%02x", b));
-            return sb.toString();
-        } catch (Exception e) {
-            throw new RuntimeException(e);
         }
     }
 
@@ -219,12 +196,16 @@ public class AuditPersistenceService {
                 return WINDOWS_NAMES.getOrDefault(m.group(1), "Windows");
             return "Windows";
         }
-        if (ua.contains("Mac OS X") || ua.contains("Macintosh"))
-            return "macOS";
+        if (ua.contains("iPad"))
+            return "iPadOS";
+        if (ua.contains("iPhone") || ua.contains("iOS"))
+            return "iOS";
         if (ua.contains("Android"))
             return "Android";
-        if (ua.contains("iPhone") || ua.contains("iPad") || ua.contains("iOS"))
-            return "iOS";
+        if (ua.contains("CrOS"))
+            return "ChromeOS";
+        if (ua.contains("Mac OS X") || ua.contains("Macintosh"))
+            return "macOS";
         if (ua.contains("Linux"))
             return "Linux";
         return "Unknown";
@@ -251,7 +232,9 @@ public class AuditPersistenceService {
     // ---- Best-effort IP geolocation ----
 
     private String geolocate(String ip) {
-        if (ip == null || ip.isBlank() || isPrivateOrLocal(ip))
+        if (ip == null || ip.isBlank())
+            return null;
+        if (isPrivateOrLocal(ip))
             return "Local/Private Network";
         String cached = GEO_CACHE.get(ip);
         if (cached != null)

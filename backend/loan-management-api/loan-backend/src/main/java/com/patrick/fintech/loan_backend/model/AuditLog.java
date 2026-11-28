@@ -50,6 +50,8 @@ public class AuditLog {
 
     private String ipAddress;
     private String userAgent;
+    @Column(length = 60)
+    private String deviceLabel;
     private String operatingSystem; // parsed from user-agent, e.g. "Windows 10", "macOS", "Android"
     private String browser; // parsed from user-agent, e.g. "Chrome", "Safari"
     private String location; // best-effort geolocation from IP, e.g. "Kigali, Rwanda"

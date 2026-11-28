@@ -1,4 +1,4 @@
-import type { Procedure } from "@/components/ProcedureGuide";
+import type { LearningPath, Procedure } from "@/components/ProcedureGuide";
 
 export const staffGuides: Procedure[] = [
   {
@@ -47,8 +47,8 @@ export const staffGuides: Procedure[] = [
   {
     title: "Review, approve, or disburse a loan", area: "Loans & borrowers", path: "/dashboard/loans",
     keywords: "authorize approved funded release borrower disbursement historical backdate closed accounting period",
-    steps: ["Find the loan in Loan Portfolio and open its details.", "Review the borrower, terms, documents, and status. Use the available approval action if your role permits it.", "When funds are released, record the actual disbursement date and verify the recorded principal and cash movement."],
-    check: "If the posting month is closed, ask an authorized accountant to review the period and the supported posting procedure.",
+    steps: ["Find the loan in Loan Portfolio and open its details.", "Review the borrower, terms, documents, and status. Resolve any missing documents shown on the loan before approving or disbursing it.", "Once the loan is approved and funds have been sent, an authorized staff member records the disbursement using the actual date and payment method."],
+    check: "After posting, verify the loan status, repayment schedule, and cash movement in Accounting. If the posting month is closed, ask an authorized accountant to review the period and the supported posting procedure.",
   },
   {
     title: "Correct or amend an existing loan", area: "Loans & borrowers", path: "/dashboard/loans",
@@ -132,7 +132,7 @@ export const staffGuides: Procedure[] = [
   {
     title: "Review deleted loans and users", area: "Administration", path: "/dashboard/loans/recycle-bin",
     keywords: "restore recycled deleted loan user recovery",
-    steps: ["Open the relevant Loan Recycle Bin or user recycle bin.", "Confirm the exact record and review the outcome before using any authorized restore action."],
+    steps: ["Sign in as the Business Owner and open Loan Recycle Bin or User Recycle Bin.", "Confirm the record and check whether it is still eligible to restore.", "Select Restore and complete the confirmation shown on screen. Verify that the restored record appears in the active list."],
   },
   {
     title: "Work with tasks, messages, and notifications", area: "Daily work", path: "/dashboard/tasks",
@@ -183,7 +183,12 @@ export const staffGuides: Procedure[] = [
   {
     title: "Review who changed a record", area: "Administration", path: "/dashboard/audit",
     keywords: "audit log actor time activity journal changes",
-    steps: ["Open Audit Log and locate the event by its date, action, or related record.", "Compare the entry with the underlying transaction or request if you need to investigate."],
+    steps: [
+      "Sign in with an administrator account and open Audit Log.",
+      "Search by user, action, record ID, IP address, location, or device label. Use Next and Previous to browse the results.",
+      "Select View on an entry to see its description. Compare the server timestamp and record ID with the underlying transaction or request.",
+    ],
+    check: "Staff can name this browser in Settings. The Audit Log shows that label separately from the device type reported by the browser. An IP-based location is approximate.",
   },
   {
     title: "Manage the public website", area: "Administration", path: "/dashboard/settings/website",
@@ -216,5 +221,66 @@ export const staffGuides: Procedure[] = [
     keywords: "mfa two factor authenticator verification qr code",
     steps: ["Open the verification setup after signing in.", "Add the account in your authenticator app using the setup details shown on screen.", "Enter the current authenticator code and select Verify & Enable."],
     check: "If you lose access to the authenticator, contact your administrator.",
+  },
+];
+
+export const staffLearningPaths: LearningPath[] = [
+  {
+    title: "Start using the system",
+    description: "Sign in, set up verification, and learn where to find your work.",
+    procedures: [
+      "Sign in or reset a staff password", "Set up an authenticator for staff sign-in",
+      "Review the financial dashboard", "Work with tasks, messages, and notifications",
+      "Find or upload an internal document",
+    ],
+  },
+  {
+    title: "From borrower to disbursement",
+    description: "Register the borrower, prepare the application, approve it, and release funds.",
+    procedures: [
+      "Find or register a borrower", "Estimate payments or review lending indicators",
+      "Create a loan application", "Review a pending loan approval", "Review, approve, or disburse a loan",
+    ],
+  },
+  {
+    title: "From repayment to collections",
+    description: "Record a receipt, have the owner verify it, and follow up on overdue loans.",
+    procedures: [
+      "Record a manual borrower payment", "Approve or reject a borrower payment",
+      "Review posted receipts and allocations", "Review a collection case",
+    ],
+  },
+  {
+    title: "Run the accounts",
+    description: "Set up the main bank account, record movements and expenses, and check the ledger.",
+    procedures: [
+      "Set up the main loan bank account", "Record funding or a bank transfer", "Record an operating expense",
+      "Review balances and financial statements", "Correct a bank opening balance", "Resolve a closed accounting period",
+    ],
+  },
+  {
+    title: "Prepare reports",
+    description: "Read portfolio risk and financial results, then prepare regulatory exports.",
+    procedures: [
+      "Review lending indicators", "Review portfolio risk", "Run and compare financial reports",
+      "Prepare a BNR report", "Review or export Credit Bureau data",
+    ],
+  },
+  {
+    title: "Correct records and recover items",
+    description: "Import legacy records, track corrections through approval, and restore eligible records.",
+    procedures: [
+      "Import historical loans", "Correct or amend an existing loan", "Track a loan correction request",
+      "Review loan correction approvals", "Review deleted loans and users", "Review who changed a record",
+    ],
+  },
+  {
+    title: "Administer the organization",
+    description: "Manage staff access, products, settings, and integrations.",
+    procedures: [
+      "Check organization details", "Manage staff access and review audit history", "Configure loan products",
+      "Review exchange rates", "Manage organization and website settings", "Manage the public website",
+      "Review integration status", "Review regulatory API keys",
+    ],
   },
 ];

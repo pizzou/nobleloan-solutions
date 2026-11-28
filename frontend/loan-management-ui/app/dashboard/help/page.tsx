@@ -3,7 +3,8 @@
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import ProcedureGuide from "@/components/ProcedureGuide";
-import { staffGuides } from "./guides";
+import { staffGuides, staffLearningPaths } from "./guides";
+import SystemWalkthrough from "./SystemWalkthrough";
 
 const relatedWorkspaces = new Map([
   ["/dashboard/messages", "/dashboard/tasks"],
@@ -17,7 +18,7 @@ function StaffGuideSearch() {
   const sourcePage = relatedWorkspaces.get(from) ?? from;
   return (
     <ProcedureGuide title="Staff guide" guides={staffGuides} sourcePage={sourcePage}
-      guidePath="/dashboard/help" placeholder="Search loans, settings, reports, or another task"
+      overview={<SystemWalkthrough />} learningPaths={staffLearningPaths} placeholder="Search loans, settings, reports, or another task"
       footer="Available actions depend on your staff role. Ask your administrator if a required action is missing." />
   );
 }

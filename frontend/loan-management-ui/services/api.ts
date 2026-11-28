@@ -1,3 +1,4 @@
+import { readAuditDeviceLabel } from "@/lib/auditDeviceLabel";
 import { clearSensitiveClientState } from "@/lib/securityCleanup";
 import axios, {
   AxiosError,
@@ -80,6 +81,18 @@ async function refreshCsrfToken(): Promise<string | null> {
 }
 
 API.interceptors.request.use(async (config) => {
+  const requestPath = config.url ?? "";
+  if (requestPath.startsWith("/") && !requestPath.startsWith("//")
+      && !/^\/public(?:\/|$)/.test(requestPath)
+      && config.baseURL === API_BASE_URL) {
+    const deviceLabel = readAuditDeviceLabel();
+    if (deviceLabel) {
+      try {
+        config.headers.set("X-Audit-Device-Label", encodeURIComponent(deviceLabel));
+      } catch { /* A malformed stored label should never block a request. */ }
+    }
+  }
+
   // Never send the JSON default Content-Type with FormData. The browser must
   // generate the multipart boundary automatically; forcing multipart/form-data
   // without that boundary can cause Spring/Tomcat to expose an empty MultipartFile

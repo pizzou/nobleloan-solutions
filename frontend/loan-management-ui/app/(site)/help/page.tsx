@@ -1,4 +1,4 @@
-import ProcedureGuide, { type Procedure } from "@/components/ProcedureGuide";
+import ProcedureGuide, { type LearningPath, type Procedure } from "@/components/ProcedureGuide";
 
 const borrowerGuides: Procedure[] = [
   {
@@ -58,11 +58,31 @@ const borrowerGuides: Procedure[] = [
   },
 ];
 
+const borrowerLearningPaths: LearningPath[] = [
+  {
+    title: "From choosing a loan to signing",
+    description: "Compare products, apply, check progress, and review the agreement.",
+    procedures: [
+      "Choose a loan", "Estimate repayments", "Submit a loan application",
+      "Track an application or view loan details", "Upload a document requested for your application",
+      "Review or sign a loan agreement",
+    ],
+  },
+  {
+    title: "Manage an existing loan",
+    description: "Check loan details, make a payment, and get help.",
+    procedures: [
+      "Track an application or view loan details", "Make a repayment online",
+      "Get help with a repayment", "Ask a question or report an access problem", "Review privacy information",
+    ],
+  },
+];
+
 export default function HelpPage() {
   return (
     <div className="px-4 py-8 sm:px-6 sm:py-12">
       <ProcedureGuide title="Borrower help centre" guides={borrowerGuides}
-        guidePath="/help" placeholder="Search applications, agreements, or repayments" />
+        learningPaths={borrowerLearningPaths} placeholder="Search applications, agreements, or repayments" />
     </div>
   );
 }

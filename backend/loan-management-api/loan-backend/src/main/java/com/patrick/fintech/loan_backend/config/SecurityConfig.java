@@ -317,6 +317,7 @@ public class SecurityConfig {
                 "X-Tenant-Slug",
                 "X-Tenant-Host",
                 "X-Request-Id",
+                "X-Audit-Device-Label",
                 "Idempotency-Key",
                 "X-Webhook-Secret",
                 "X-XSRF-TOKEN"

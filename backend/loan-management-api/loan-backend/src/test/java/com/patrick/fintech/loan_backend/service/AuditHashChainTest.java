@@ -59,4 +59,17 @@ class AuditHashChainTest {
 
         assertThat(AuditHashChain.hashFor("GENESIS", entry)).isNotEqualTo(original);
     }
+    @Test
+    void preservesLegacyHashesAndIncludesStaffDeviceLabels() {
+        var entry = AuditLog.builder().action("LOGIN_SUCCESS").build();
+        String legacy = AuditHashChain.hashFor("GENESIS", null, null, "LOGIN_SUCCESS",
+                null, null, null, null, null, null, null, null, null);
+        assertThat(AuditHashChain.hashFor("GENESIS", entry)).isEqualTo(legacy);
+
+        entry.setDeviceLabel("Patrik’s work phone");
+        String labeled = AuditHashChain.hashFor("GENESIS", entry);
+        assertThat(labeled).isNotEqualTo(legacy);
+        entry.setDeviceLabel("Kigali teller tablet");
+        assertThat(AuditHashChain.hashFor("GENESIS", entry)).isNotEqualTo(labeled);
+    }
 }

@@ -49,7 +49,7 @@ public final class AuditHashChain {
     }
 
     public static String hashFor(String previousHash, AuditLog entry) {
-        return hashFor(
+        String originalHash = hashFor(
                 previousHash,
                 entry.getOrganization() == null ? null : entry.getOrganization().getId(),
                 entry.getUser() == null ? null : entry.getUser().getId(),
@@ -63,6 +63,9 @@ public final class AuditHashChain {
                 entry.getUserAgent(),
                 entry.getModule(),
                 entry.getTimestamp() == null ? null : entry.getTimestamp().toString());
+        return entry.getDeviceLabel() == null
+                ? originalHash
+                : sha256(originalHash + "|device-label|" + entry.getDeviceLabel());
     }
 
     private static String value(Object value) {

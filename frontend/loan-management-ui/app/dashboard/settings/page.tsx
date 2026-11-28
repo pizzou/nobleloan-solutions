@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { DEVICE_LABEL_LIMIT, readAuditDeviceLabel, saveAuditDeviceLabel } from '@/lib/auditDeviceLabel';
 import Link from 'next/link';
 import { getCurrentUser, logout } from '../../../services/authService';
 import { put } from '../../../services/api';
@@ -12,6 +13,23 @@ function inputCls(err?: string) {
 
 export default function SettingsPage() {
   const user = getCurrentUser();
+
+  const [deviceLabel, setDeviceLabel] = useState('');
+  const [deviceMessage, setDeviceMessage] = useState('');
+  const [deviceError, setDeviceError] = useState('');
+  useEffect(() => setDeviceLabel(readAuditDeviceLabel()), []);
+
+  function updateDeviceLabel(value: string) {
+    setDeviceError('');
+    setDeviceMessage('');
+    try {
+      saveAuditDeviceLabel(value);
+      setDeviceLabel(value.trim());
+      setDeviceMessage(value.trim() ? 'Device label saved for this browser.' : 'Device label removed from this browser.');
+    } catch (error) {
+      setDeviceError(error instanceof Error ? error.message : 'Could not save the device label in this browser.');
+    }
+  }
 
   const [name,       setName]       = useState(user?.name ?? '');
   const [savingName, setSavingName] = useState(false);
@@ -89,6 +107,23 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-6 max-w-xl">
+
+      <form id="audit-device-label" className="space-y-3 rounded-xl border border-gray-200 bg-white p-6"
+        onSubmit={(event) => { event.preventDefault(); updateDeviceLabel(deviceLabel); }}>
+        <h2 className="font-semibold text-gray-800">Label this device for the Audit Log</h2>
+        <label className="block text-sm font-medium text-gray-700" htmlFor="device-label">Device label</label>
+        <input id="device-label" value={deviceLabel} maxLength={DEVICE_LABEL_LIMIT}
+          onChange={(event) => setDeviceLabel(event.target.value)}
+          placeholder="Kigali teller tablet" className={inputCls(deviceError)} />
+        <p className="text-sm text-gray-600">Use a label you recognize, such as Patrik’s work phone. This browser remembers it after sign-out. Administrators see it in new audit entries.</p>
+        <div className="flex flex-wrap gap-3">
+          <button type="submit" className="rounded-lg bg-[#0B1F3A] px-4 py-2 text-sm font-semibold text-white">Save device label</button>
+          <button type="button" className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold"
+            onClick={() => updateDeviceLabel('')}>Remove label</button>
+        </div>
+        {deviceError && <p role="alert" className="text-sm text-red-800">{deviceError}</p>}
+        {deviceMessage && <p role="status" className="text-sm text-emerald-800">{deviceMessage}</p>}
+      </form>
 
       <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-5">
         <h2 className="font-semibold text-gray-800 border-b border-gray-100 pb-3">Profile</h2>

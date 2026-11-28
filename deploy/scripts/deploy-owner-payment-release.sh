@@ -46,7 +46,7 @@ owners=$(query "SELECT count(*) FROM public.app_users u JOIN public.roles r ON r
 
 version=$(query "SELECT COALESCE(MAX(version::integer), 0) FROM public.flyway_schema_history
   WHERE success AND version ~ '^[0-9]+$';")
-[[ "$version" =~ ^[0-9]+$ && "$version" -ge 143 && "$version" -le 145 ]] ||
+[[ "$version" =~ ^[0-9]+$ && "$version" -ge 143 && "$version" -le 146 ]] ||
   stop "live Flyway version is outside the reviewed upgrade path."
 
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
@@ -100,8 +100,8 @@ wait_healthy() {
 
 "${compose[@]}" up -d --no-deps --no-build --pull never backend </dev/null
 wait_healthy backend 600
-[[ "$(query "SELECT count(*) FROM public.flyway_schema_history WHERE version IN ('144','145') AND success;")" == 2 ]] ||
-  stop "Flyway has not confirmed both payment-review migrations."
+[[ "$(query "SELECT count(*) FROM public.flyway_schema_history WHERE version IN ('144','145','146') AND success;")" == 3 ]] ||
+  stop "Flyway has not confirmed the payment-review and audit-device migrations."
 
 "${compose[@]}" up -d --no-deps --no-build --pull never frontend </dev/null
 wait_healthy frontend 300

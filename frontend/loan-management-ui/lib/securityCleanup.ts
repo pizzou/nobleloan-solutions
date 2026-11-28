@@ -1,3 +1,4 @@
+import { readAuditDeviceLabel, saveAuditDeviceLabel } from "@/lib/auditDeviceLabel";
 import { clearSensitiveOfflineData } from "@/lib/offlineDb";
 
 /**
@@ -14,7 +15,11 @@ export async function clearSensitiveClientState(): Promise<void> {
     console.warn("Could not clear offline financial data", error);
   }
 
-  try { window.localStorage.clear(); } catch { /* storage may be disabled */ }
+  try {
+    const deviceLabel = readAuditDeviceLabel();
+    window.localStorage.clear();
+    if (deviceLabel) saveAuditDeviceLabel(deviceLabel);
+  } catch { /* storage may be disabled */ }
   try { window.sessionStorage.clear(); } catch { /* storage may be disabled */ }
 
   try {

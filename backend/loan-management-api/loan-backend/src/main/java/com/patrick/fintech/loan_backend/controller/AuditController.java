@@ -1,7 +1,6 @@
 package com.patrick.fintech.loan_backend.controller;
 
 import com.patrick.fintech.loan_backend.dto.ApiResponse;
-import com.patrick.fintech.loan_backend.mapper.ResponseDtoMapper;
 import com.patrick.fintech.loan_backend.model.AuditLog;
 import com.patrick.fintech.loan_backend.model.Organization;
 import com.patrick.fintech.loan_backend.repository.AuditLogRepository;
@@ -15,6 +14,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.time.LocalDateTime;
+import java.util.regex.Pattern;
 import java.util.Map;
 
 @RestController
@@ -36,6 +38,68 @@ public class AuditController {
                 auditLogRepo.findByInstitutionOrderByTimestampDesc(org, PageRequest.of(page, size))
                         .getContent()));
     }
+
+    @GetMapping("/entries")
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public ResponseEntity<ApiResponse<AuditPage>> entries(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "25") int size,
+            @RequestParam(defaultValue = "") String search) {
+        if (page < 0 || size < 1 || size > 100 || search.length() > 100) {
+            throw new IllegalArgumentException("Use a valid page, a page size from 1 to 100, and at most 100 search characters.");
+        }
+        Organization organization = currentUserUtil.getCurrentUser().getOrganization();
+        if (organization == null) {
+            throw new org.springframework.security.access.AccessDeniedException("Audit access requires an organization");
+        }
+        var results = auditLogRepo.searchOrganization(
+                organization, search.trim().toLowerCase(Locale.ROOT), PageRequest.of(page, size));
+        return ResponseEntity.ok(ApiResponse.safe(new AuditPage(
+                results.map(AuditController::toEntry).getContent(), results.getNumber(),
+                results.getSize(), results.getTotalPages(), results.getTotalElements())));
+    }
+
+    private static final Pattern ANDROID_MODEL = Pattern.compile(
+            "Android[^;)]*;\\s*([^;)]+?)\\s+Build/", Pattern.CASE_INSENSITIVE);
+
+    private static AuditEntry toEntry(AuditLog entry) {
+        String userAgent = entry.getUserAgent();
+        String device = null;
+        String operatingSystem = entry.getOperatingSystem();
+        if (userAgent != null) {
+            var androidModel = ANDROID_MODEL.matcher(userAgent);
+            if (userAgent.contains("iPhone")) {
+                device = "iPhone";
+                operatingSystem = "iOS";
+            } else if (userAgent.contains("iPad")) {
+                device = "iPad";
+                operatingSystem = "iPadOS";
+            } else if (userAgent.contains("Android")) {
+                device = androidModel.find() ? androidModel.group(1).trim() : "Android device";
+                operatingSystem = "Android";
+            } else if (userAgent.contains("Windows")) {
+                device = "Windows computer";
+            } else if (userAgent.contains("Macintosh")) {
+                device = "Mac";
+            } else if (userAgent.contains("CrOS")) {
+                device = "Chromebook";
+                operatingSystem = "ChromeOS";
+            } else if (userAgent.contains("Linux")) {
+                device = "Linux device";
+            }
+        }
+        return new AuditEntry(entry.getId(), entry.getTimestamp(),
+                entry.getUser() == null ? null : entry.getUser().getName(),
+                entry.getAction(), entry.getModule(), entry.getEntityType(), entry.getEntityId(),
+                entry.getDescription(), entry.getIpAddress(), entry.getLocation(), device, entry.getDeviceLabel(),
+                operatingSystem, entry.getBrowser());
+    }
+
+    public record AuditPage(List<AuditEntry> entries, int page, int size, int totalPages, long totalEntries) {}
+
+    public record AuditEntry(Long id, LocalDateTime timestamp, String actor, String action, String module,
+            String entityType, String entityId, String description, String ipAddress, String location,
+            String device, String deviceLabel, String operatingSystem, String browser) {}
 
     /**
      * Walks the entire tamper-evidence hash chain and confirms nothing has
