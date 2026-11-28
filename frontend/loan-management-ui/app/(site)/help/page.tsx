@@ -18,7 +18,7 @@ const borrowerGuides: Procedure[] = [
   {
     title: "Submit a loan application", area: "Applications", path: "/apply",
     keywords: "apply new application register upload documents reference",
-    steps: ["Start Apply and choose the loan product.", "Fill in the requested information and upload the documents required by the form.", "Review your details before submitting. Save the application reference shown on confirmation."],
+    steps: ["Start Apply and choose the loan product.", "Fill in the requested information. If you already borrow from Noble, select I am an existing borrower and verify the code sent to your registered email to reuse valid documents. Upload any items still needed.", "Review your details before submitting. Save the application reference shown on confirmation."],
   },
   {
     title: "Track an application or view loan details", area: "Applications", path: "/track",

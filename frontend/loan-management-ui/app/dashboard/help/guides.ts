@@ -42,7 +42,7 @@ export const staffGuides: Procedure[] = [
   {
     title: "Create a loan application", area: "Loans & borrowers", path: "/dashboard/loans/new",
     keywords: "new loan credit request application borrower product term",
-    steps: ["Select the correct borrower and loan product.", "Enter the principal, term, and required application details. Review the quoted fees and repayment terms.", "Save the application and check its status in Loan Portfolio."],
+    steps: ["Select the correct borrower and loan product.", "Enter the principal, term, and required application details. Review the quoted fees and repayment terms.", "Check Required documents. Valid documents already on the borrower’s profile count. Upload only items marked as needing an upload.", "Save the application and check its status in Loan Portfolio."],
   },
   {
     title: "Review, approve, or disburse a loan", area: "Loans & borrowers", path: "/dashboard/loans",

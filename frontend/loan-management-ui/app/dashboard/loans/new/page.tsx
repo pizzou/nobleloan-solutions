@@ -898,8 +898,8 @@ function NewLoanForm() {
                 </h2>
 
                 <p className="mt-1 text-xs text-slate-500">
-                  The same identity, financial and marital-status requirements
-                  used by public applications.
+                  Valid documents already on the selected borrower’s profile count for
+                  this application. Upload only the missing or outdated documents shown below.
                 </p>
               </div>
 
@@ -973,7 +973,7 @@ function NewLoanForm() {
                             }`}
                           >
                             {supplied
-                              ? `Supplied — ${
+                              ? `On file — ${
                                   existing?.verificationStatus ??
                                   "pending verification"
                                 }`
@@ -990,7 +990,7 @@ function NewLoanForm() {
                               : "bg-amber-50 text-amber-800"
                           }`}
                         >
-                          {supplied ? "Uploaded" : "Missing"}
+                          {supplied ? "On file" : "Needs upload"}
                         </span>
                       </div>
 
@@ -1032,8 +1032,8 @@ function NewLoanForm() {
               >
                 {documentsReady ? (
                   <strong>
-                    All required documents are supplied. You may review the loan
-                    application.
+                    All required documents are already on file. You can review and submit
+                    the application without attaching them again.
                   </strong>
                 ) : (
                   <>
@@ -1145,7 +1145,7 @@ function NewLoanForm() {
           </dl>
 
           <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
-            <strong>Required documents supplied</strong>
+            <strong>Required documents on the borrower’s profile</strong>
 
             <p className="mt-1">
               {requiredDocuments.map(documentLabel).join(", ")}
