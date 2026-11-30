@@ -121,7 +121,7 @@ export function MarketingPage({
       >
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_82%_16%,rgba(201,162,39,.24),transparent_24%),radial-gradient(circle_at_14%_86%,rgba(255,255,255,.10),transparent_26%)]" />
         <Image
-          src="/hero-borrower.jpg"
+          src="/hero-borrower.webp"
           alt=""
           fill
           sizes="100vw"

@@ -59,7 +59,7 @@ export function ResourceHubPage() {
         }}
       >
         <Image
-          src="/business-loan.jpg"
+          src="/business-loan.webp"
           alt=""
           fill
           sizes="100vw"

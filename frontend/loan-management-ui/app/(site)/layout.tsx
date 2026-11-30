@@ -21,12 +21,12 @@ function Brand({
     <Image
       src={tenant.logoUrl || "/noble-loan-solutions-logo.svg"}
       alt={`${tenant.name} logo`}
-      width={270}
-      height={110}
+      width={421}
+      height={80}
       priority
       className={
         compact
-          ? "h-9 w-auto max-w-[210px] object-contain"
+          ? "h-8 w-auto max-w-full object-contain sm:h-9"
           : "h-11 w-auto max-w-[240px] object-contain"
       }
     />
@@ -158,6 +158,9 @@ export default function SiteLayout({
           } as React.CSSProperties
         }
       >
+        <a href="#public-main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3">
+          Skip to content
+        </a>
         <div className="bg-[#061326] text-white">
           <div className="mx-auto flex min-h-9 max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-5 py-2 text-[10px] font-semibold sm:px-8">
             <span className="text-white/50">{tenant.tagline}</span>
@@ -188,7 +191,7 @@ export default function SiteLayout({
           <div className="mx-auto flex min-h-[78px] max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
             <Link
               href="/"
-              className="shrink-0"
+              className="min-w-0"
               aria-label={`${tenant.name} home`}
             >
               <span className="inline-flex rounded-2xl bg-white px-2.5 py-2 shadow-sm ring-1 ring-slate-200">
@@ -196,26 +199,33 @@ export default function SiteLayout({
               </span>
             </Link>
 
-            <nav className="hidden items-center gap-1 lg:flex">
+            <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
               {menus.map((menu) => (
                 <div
                   key={menu.label}
                   className="relative"
-                  onMouseEnter={() => setOpen(menu.label)}
-                  onMouseLeave={() => setOpen(null)}
+                  onBlur={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget)) setOpen(null);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape" && open === menu.label) {
+                      setOpen(null);
+                      event.currentTarget.querySelector("button")?.focus();
+                    }
+                  }}
                 >
                   <button
                     type="button"
-                    onClick={() =>
-                      setOpen(open === menu.label ? null : menu.label)
-                    }
+                    aria-expanded={open === menu.label}
+                    aria-controls={`public-menu-${menu.label.toLowerCase()}`}
+                    onClick={() => setOpen(open === menu.label ? null : menu.label)}
                     className="flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-[13px] font-bold text-slate-600 transition hover:bg-slate-100 hover:text-slate-950"
                   >
                     {menu.label}
                     <Chevron />
                   </button>
                   {open === menu.label && (
-                    <div className="absolute left-0 top-full w-64 pt-2">
+                    <div id={`public-menu-${menu.label.toLowerCase()}`} className="absolute left-0 top-full w-64 pt-2">
                       <div className="rounded-2xl border border-slate-200 bg-white p-2 shadow-2xl">
                         {menu.items.map(([label, href]) => (
                           <Link
@@ -247,7 +257,7 @@ export default function SiteLayout({
                 href="/login"
                 className="rounded-xl px-3.5 py-2.5 text-[13px] font-bold text-slate-600 transition hover:bg-slate-100 hover:text-slate-950"
               >
-                Sign in
+                Staff sign-in
               </Link>
               <Link
                 href="/apply"
@@ -258,21 +268,34 @@ export default function SiteLayout({
               </Link>
             </nav>
 
-            <button
-              type="button"
-              onClick={() => setMobile((current) => !current)}
-              className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-800 shadow-sm lg:hidden"
-              aria-expanded={mobile}
-              aria-label={mobile ? "Close navigation" : "Open navigation"}
-            >
-              <span className="block h-0.5 w-5 bg-current" />
-              <span className="mt-1.5 block h-0.5 w-5 bg-current" />
-              <span className="mt-1.5 block h-0.5 w-5 bg-current" />
-            </button>
+            <div className="flex shrink-0 items-center gap-2 lg:hidden">
+              <Link href="/apply" className="inline-flex min-h-10 items-center rounded-lg bg-[#F5CE6A] px-3 text-sm font-bold text-[#0F1B3D]">
+                Apply
+              </Link>
+              <button
+                type="button"
+                onClick={() => setMobile((current) => !current)}
+                className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-800 shadow-sm lg:hidden"
+                aria-controls="public-mobile-navigation"
+                aria-expanded={mobile}
+                aria-label={mobile ? "Close navigation" : "Open navigation"}
+              >
+                <span className="block h-0.5 w-5 bg-current" />
+                <span className="mt-1.5 block h-0.5 w-5 bg-current" />
+                <span className="mt-1.5 block h-0.5 w-5 bg-current" />
+              </button>
+            </div>
           </div>
 
           {mobile && (
-            <div className="border-t border-slate-200 bg-white px-5 py-5 shadow-xl lg:hidden">
+            <nav id="public-mobile-navigation" aria-label="Mobile navigation"
+              className="max-h-[calc(100dvh-78px)] overflow-y-auto border-t border-slate-200 bg-white px-5 py-5 shadow-xl lg:hidden"
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  setMobile(false);
+                  document.querySelector<HTMLButtonElement>('[aria-controls="public-mobile-navigation"]')?.focus();
+                }
+              }}>
               <div className="grid gap-5 sm:grid-cols-3">
                 {menus.map((menu) => (
                   <div key={menu.label}>
@@ -307,7 +330,7 @@ export default function SiteLayout({
                   href="/login"
                   className="rounded-xl border border-slate-200 px-3 py-3 text-center text-xs font-black"
                 >
-                  Sign in
+                  Staff sign-in
                 </Link>
                 <Link
                   href="/apply"
@@ -317,13 +340,13 @@ export default function SiteLayout({
                   Apply now
                 </Link>
               </div>
-            </div>
+            </nav>
           )}
         </header>
 
-        <main>{children}</main>
+        <main id="public-main" tabIndex={-1}>{children}</main>
 
-        <footer className="mt-16 bg-[#040d1b] text-white">
+        <footer className={`${pathname === "/" ? "" : "mt-16 "}bg-[#040d1b] text-white`}>
           <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8">
             <div className="grid gap-12 lg:grid-cols-[1.2fr_.75fr_.75fr_1fr]">
               <div>

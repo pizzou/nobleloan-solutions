@@ -6,11 +6,11 @@ import { getLoanRequirementProfile } from "../../../lib/loanRequirements";
 import { useTenant } from "../layout";
 
 const images: Record<string, string> = {
-  PERSONAL: "/personal-loan.jpg",
-  BUSINESS: "/business-loan.jpg",
-  AUTO: "/vehicle-loan.jpg",
-  SALARY_ADVANCE: "/salary-advance.jpg",
-  AGRICULTURAL: "/agriculture-loan.jpg",
+  PERSONAL: "/personal-loan.webp",
+  BUSINESS: "/business-loan.webp",
+  AUTO: "/vehicle-loan.webp",
+  SALARY_ADVANCE: "/salary-advance.webp",
+  AGRICULTURAL: "/agriculture-loan.webp",
 };
 
 function amount(currency: string, value: string | number | null | undefined) {
@@ -131,7 +131,7 @@ export default function ServicesPage() {
                   <div className="grid lg:grid-cols-[280px_1fr]">
                     <div className="relative min-h-[220px] overflow-hidden bg-slate-100 lg:min-h-full">
                       <Image
-                        src={images[type] || "/hero-borrower.jpg"}
+                        src={images[type] || "/hero-borrower.webp"}
                         alt=""
                         fill
                         sizes="(max-width: 1024px) 100vw, 280px"

@@ -10,11 +10,11 @@ import {
 } from "../lib/loanRequirements";
 
 const productImages: Record<string, string> = {
-  PERSONAL: "/personal-loan.jpg",
-  BUSINESS: "/business-loan.jpg",
-  AUTO: "/vehicle-loan.jpg",
-  SALARY_ADVANCE: "/salary-advance.jpg",
-  AGRICULTURAL: "/agriculture-loan.jpg",
+  PERSONAL: "/personal-loan.webp",
+  BUSINESS: "/business-loan.webp",
+  AUTO: "/vehicle-loan.webp",
+  SALARY_ADVANCE: "/salary-advance.webp",
+  AGRICULTURAL: "/agriculture-loan.webp",
 };
 
 const productAudience: Record<string, { title: string; body: string }> = {
@@ -87,7 +87,7 @@ export default function PublicProductPage({
   const resolvedSections = cms?.sections?.length ? cms.sections : [];
   const primary = tenant.primaryColor || "#0F1B3D";
   const accent = tenant.accentColor || "#C9A227";
-  const image = productImages[normalizedType] || "/hero-borrower.jpg";
+  const image = productImages[normalizedType] || "/hero-borrower.webp";
   const requirementType = getLoanProductType({
     loanType: product?.loanType || normalizedType,
     title: product?.title || resolvedTitle,
@@ -104,8 +104,8 @@ export default function PublicProductPage({
 
   if (cms?.visible === false) {
     return (
-      <main className="min-h-[60vh] bg-[#f5f7fa] px-5 py-20 text-slate-950 sm:px-8">
-        <div className="mx-auto max-w-3xl rounded-[32px] border border-slate-200 bg-white p-10 text-center shadow-sm">
+      <div className="min-h-[60vh] bg-[#f5f7fa] px-5 py-20 text-slate-950 sm:px-8">
+        <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">
           <p
             className="text-[10px] font-black uppercase tracking-[.22em]"
             style={{ color: accent }}
@@ -127,12 +127,12 @@ export default function PublicProductPage({
             View current loans →
           </Link>
         </div>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="overflow-hidden bg-[#f5f7fa] text-slate-950">
+    <div className="overflow-hidden bg-[#f5f7fa] text-slate-950">
       <section
         className="relative overflow-hidden text-white"
         style={{
@@ -140,7 +140,7 @@ export default function PublicProductPage({
         }}
       >
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_84%_15%,rgba(201,162,39,.25),transparent_24%)]" />
-        <div className="relative mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:py-24">
+        <div className="relative mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 sm:py-16 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:py-20">
           <div>
             <p
               className="text-[10px] font-black uppercase tracking-[.24em]"
@@ -160,23 +160,23 @@ export default function PublicProductPage({
                 className="rounded-2xl px-6 py-4 text-center text-sm font-black text-slate-950 shadow-lg transition hover:-translate-y-0.5"
                 style={{ backgroundColor: accent }}
               >
-                Apply for this solution →
+                Apply for this loan →
               </Link>
               <Link
                 href="#loan-requirements"
                 className="rounded-2xl border border-white/15 bg-white/[.05] px-6 py-4 text-center text-sm font-bold text-white"
               >
-                View full requirements ↓
+                View requirements
               </Link>
               <Link
                 href="/loan-calculator"
                 className="rounded-2xl border border-white/15 bg-white/[.05] px-6 py-4 text-center text-sm font-bold text-white"
               >
-                Calculate repayment
+                Estimate repayments
               </Link>
             </div>
           </div>
-          <div className="relative h-[320px] overflow-hidden rounded-[32px] border border-white/15 shadow-[0_30px_100px_rgba(0,0,0,.25)] sm:h-[390px]">
+          <div className="relative h-[320px] overflow-hidden rounded-2xl border border-white/15 shadow-[0_30px_100px_rgba(0,0,0,.25)] sm:h-[390px]">
             <Image
               src={image}
               alt=""
@@ -187,13 +187,7 @@ export default function PublicProductPage({
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#071a32]/70 via-transparent to-transparent" />
             <div className="absolute bottom-5 left-5 right-5 rounded-2xl border border-white/15 bg-[#061326]/55 p-4 backdrop-blur-md">
-              <div
-                className="text-[9px] font-black uppercase tracking-[.18em]"
-                style={{ color: accent }}
-              >
-                Designed around the need
-              </div>
-              <div className="mt-1 text-sm font-bold text-white">
+              <div className="text-sm font-semibold text-white">
                 {audience.title}
               </div>
             </div>
@@ -487,6 +481,6 @@ export default function PublicProductPage({
           </div>
         </section>
       )}
-    </main>
+    </div>
   );
 }

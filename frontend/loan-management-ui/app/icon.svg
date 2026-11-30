@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <rect width="100" height="100" rx="22" fill="#1E1E24"/>
-  <path d="M28,22 H40 L60,66 V22 H72 V78 H60 L40,34 V78 H28 Z" fill="#FFCC00"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" role="img" aria-labelledby="title">
+<title id="title">Noble Loan Solutions</title>
+<path d="M50 6 C62 16 76 20 92 22 C90 55 80 76 50 94 C20 76 10 55 8 22 C24 20 38 16 50 6Z" fill="#0D2C54" stroke="#D4AF37" stroke-width="5" />
+<path d="M50 15 C60 22 72 26 83 28 C80 53 72 70 50 84 C28 70 20 53 17 28 C28 26 40 22 50 15Z" fill="none" stroke="#D4AF37" stroke-width="1.5"/>
+<path fill="#D4AF37" d="M60.95 32.25 56.21 31.57V29.64H68.79V31.57L64.25 32.25V65H61.17L39.36 36.58V62.36L44.11 63.08V65H31.53V63.08L36.06 62.36V32.25L31.53 31.57V29.64H43.63L60.95 52.24Z"/>
 </svg>

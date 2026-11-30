@@ -22,6 +22,10 @@ function ApplyPageContent() {
   const searchParams = useSearchParams();
   const slug = TENANT_SLUG;
   const tenant = useTenant();
+  const requestedProduct = searchParams.get("type")?.trim().toUpperCase();
+  const initialProduct = tenant?.services.find((product) =>
+    requestedProduct && (product.loanType?.toUpperCase() === requestedProduct || product.title.toUpperCase() === requestedProduct)
+  ) ?? tenant?.services[0];
 
   const [step, setStep] = useState<Step>(1);
   const [submitted, setSubmitted] = useState(false);
@@ -92,7 +96,7 @@ function ApplyPageContent() {
     monthlyExpenses: "",
 
     // Loan
-    loanType: searchParams?.get("type")?.replace(/\_/g, " ") || "Personal Loan",
+    loanType: initialProduct?.title || "Personal Loan",
     amount: "",
     durationMonths: "1",
     purpose: "",
