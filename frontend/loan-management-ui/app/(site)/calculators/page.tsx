@@ -45,7 +45,7 @@ export default function CalculatorsPage() {
   const tools = buildTools(cms);
 
   return (
-    <main className="overflow-hidden bg-[#f5f7fa] text-slate-950">
+    <main className="overflow-hidden text-slate-950">
       <section
         className="relative overflow-hidden text-white"
         style={{

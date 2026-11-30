@@ -125,7 +125,7 @@ export default function HomePage() {
   const currency = tenant.currency || "RWF";
 
   return (
-    <div className="bg-[#F5F7FA] text-[#0F1B3D]">
+    <div className="text-[#0F1B3D]">
       <section className="relative isolate overflow-hidden bg-[#081A31] text-white">
         <div className="mx-auto grid max-w-7xl gap-8 px-5 py-11 sm:px-8 sm:py-16 lg:grid-cols-[1fr_.88fr] lg:items-center lg:gap-14 lg:py-20">
           <div>
@@ -156,7 +156,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <nav aria-label="Popular borrower tasks" className="border-b border-slate-200 bg-white">
+      <nav aria-label="Popular borrower tasks" className="border-b border-slate-200 bg-white/60">
         <div className="mx-auto grid max-w-7xl divide-y divide-slate-200 px-5 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-8">
           {quickActions.map(({ title, description, path, icon: Icon }) => (
             <Link key={path} href={path} className="group flex min-w-0 items-center gap-3 px-3 py-5 hover:bg-slate-50 sm:px-4 lg:px-6">
@@ -186,7 +186,7 @@ export default function HomePage() {
             const details = productPages[(product.loanType ?? "").toUpperCase()];
             return (
               <Link key={product.title} href={details?.path ?? "/services"}
-                className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white hover:border-[#B98823]">
+                className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white/[.85] hover:border-[#B98823]">
                 <div className="relative aspect-[16/9] overflow-hidden bg-slate-200">
                   <Image src={details?.image ?? "/personal-loan.webp"} alt="" fill
                     sizes="(min-width: 1280px) 225px, (min-width: 1024px) 32vw, (min-width: 640px) 48vw, 100vw"
@@ -206,7 +206,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="repayment-estimate" className="scroll-mt-24 border-y border-slate-200 bg-[#EAF0F7]">
+      <section id="repayment-estimate" className="scroll-mt-24 border-y border-slate-200 bg-[#EAF0F7]/[.55]">
         <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
           <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Estimate your repayments</h2>
           <p className="mb-6 mt-2 text-sm leading-6 text-slate-600">Choose a loan, amount, and term to see an estimated cost breakdown.</p>
@@ -221,7 +221,7 @@ export default function HomePage() {
         </div>
         <ol className="mt-6 grid gap-4 md:grid-cols-3">
           {borrowerSteps.map((step, index) => (
-            <li key={step.title} className="rounded-xl border border-slate-200 bg-white p-5">
+            <li key={step.title} className="rounded-xl border border-slate-200 bg-white/[.85] p-5">
               <span className="mb-3 grid h-8 w-8 place-items-center rounded-full bg-[#FCF2DA] text-sm font-bold text-[#775414]">{index + 1}</span>
               <h3 className="font-semibold">{step.title}</h3>
               <p className="mt-2 text-sm leading-6 text-slate-600">{step.description}</p>
@@ -230,7 +230,7 @@ export default function HomePage() {
         </ol>
       </section>
 
-      <section className="border-t border-slate-200 bg-white">
+      <section className="border-t border-slate-200 bg-white/[.65]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-5 px-5 py-8 sm:px-8">
           <div>
             <h2 className="text-2xl font-semibold tracking-tight">Have a question before you apply?</h2>

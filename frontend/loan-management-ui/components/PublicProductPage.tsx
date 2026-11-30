@@ -104,7 +104,7 @@ export default function PublicProductPage({
 
   if (cms?.visible === false) {
     return (
-      <div className="min-h-[60vh] bg-[#f5f7fa] px-5 py-20 text-slate-950 sm:px-8">
+      <div className="min-h-[60vh] px-5 py-20 text-slate-950 sm:px-8">
         <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">
           <p
             className="text-[10px] font-black uppercase tracking-[.22em]"
@@ -132,7 +132,7 @@ export default function PublicProductPage({
   }
 
   return (
-    <div className="overflow-hidden bg-[#f5f7fa] text-slate-950">
+    <div className="overflow-hidden text-slate-950">
       <section
         className="relative overflow-hidden text-white"
         style={{
@@ -195,7 +195,7 @@ export default function PublicProductPage({
         </div>
       </section>
 
-      <section className="border-b border-slate-200 bg-white">
+      <section className="border-b border-slate-200 bg-white/[.65]">
         <div className="mx-auto grid max-w-7xl gap-px px-5 sm:grid-cols-2 sm:px-8 lg:grid-cols-4">
           {[
             [
@@ -441,7 +441,7 @@ export default function PublicProductPage({
       </section>
 
       {related.length > 0 && (
-        <section className="border-t border-slate-200 bg-white py-14 sm:py-20">
+        <section className="border-t border-slate-200 bg-white/[.65] py-14 sm:py-20">
           <div className="mx-auto max-w-7xl px-5 sm:px-8">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
               <div>

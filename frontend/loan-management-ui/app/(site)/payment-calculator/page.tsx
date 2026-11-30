@@ -13,7 +13,7 @@ export default function PaymentCalculatorPage() {
   const accent = tenant.accentColor || "#C9A227";
 
   return (
-    <main className="overflow-hidden bg-[#f5f7fa] text-slate-950">
+    <main className="overflow-hidden text-slate-950">
       <section className="relative overflow-hidden text-white" style={{ background: `linear-gradient(125deg,#061326 0%,${primary} 66%,#1a416b 100%)` }}>
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_84%_12%,rgba(201,162,39,.25),transparent_24%),radial-gradient(circle_at_12%_90%,rgba(255,255,255,.10),transparent_28%)]" />
         <div className="relative mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-24">

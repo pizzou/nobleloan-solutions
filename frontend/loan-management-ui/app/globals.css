@@ -366,3 +366,22 @@ html { scroll-behavior: smooth; }
   .nls-accounting-ledger-overview { grid-template-columns: 1fr; }
   .nls-accounting-workspace > .flex:first-child { padding: 1.25rem; }
 }
+
+.site-public-background {
+  background-color: #f3f6fb;
+  background-image:
+    radial-gradient(ellipse 52rem 46rem at 96% 18rem, rgb(229 189 103 / 24%), transparent 85%),
+    radial-gradient(ellipse 62rem 60rem at 0 43rem, rgb(139 175 221 / 27%), transparent 86%),
+    radial-gradient(ellipse 62rem 54rem at 100% 112rem, rgb(158 184 220 / 24%), transparent 88%);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .site-public-background {
+    background-image: none;
+  }
+
+  .site-public-background .site-public-nav {
+    background-color: #fff;
+    backdrop-filter: none;
+  }
+}

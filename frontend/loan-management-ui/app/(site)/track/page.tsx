@@ -1143,7 +1143,7 @@ export default function TrackPage() {
    */
 
   return (
-    <div className="min-h-screen bg-[#f6f8fb] text-slate-900 selection:bg-emerald-100 selection:text-emerald-950">
+    <div className="min-h-screen text-slate-900 selection:bg-emerald-100 selection:text-emerald-950">
       <section className="relative overflow-hidden bg-[#071f2f] text-white">
         <div className="absolute inset-0 opacity-70" aria-hidden="true">
           <div className="absolute -left-24 -top-32 h-80 w-80 rounded-full bg-emerald-500/20 blur-3xl" />

@@ -150,7 +150,7 @@ export default function SiteLayout({
     <TenantCtx.Provider value={tenant}>
       <ToastContainer />
       <div
-        className="min-h-screen bg-white"
+        className="site-public-background min-h-screen"
         style={
           {
             "--brand-primary": primary,
@@ -187,7 +187,7 @@ export default function SiteLayout({
           </div>
         </div>
 
-        <header className="site-public-nav sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 text-slate-950 backdrop-blur-xl">
+        <header className="site-public-nav sticky top-0 z-50 border-b border-slate-200/80 bg-white/[.88] text-slate-950 backdrop-blur-md">
           <div className="mx-auto flex min-h-[78px] max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
             <Link
               href="/"

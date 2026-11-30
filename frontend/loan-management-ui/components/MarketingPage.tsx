@@ -84,7 +84,7 @@ export function MarketingPage({
 
   if (cms?.visible === false) {
     return (
-      <main className="min-h-[60vh] bg-[#f5f7fa] px-5 py-20 text-slate-950 sm:px-8">
+      <main className="min-h-[60vh] px-5 py-20 text-slate-950 sm:px-8">
         <div className="mx-auto max-w-3xl rounded-[32px] border border-slate-200 bg-white p-10 text-center shadow-sm">
           <p
             className="text-[10px] font-black uppercase tracking-[.22em]"
@@ -112,7 +112,7 @@ export function MarketingPage({
   }
 
   return (
-    <main className="overflow-hidden bg-[#f5f7fa] text-slate-950">
+    <main className="overflow-hidden text-slate-950">
       <section
         className="relative overflow-hidden text-white"
         style={{
