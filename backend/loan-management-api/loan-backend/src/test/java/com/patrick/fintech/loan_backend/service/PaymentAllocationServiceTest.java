@@ -13,6 +13,26 @@ class PaymentAllocationServiceTest {
     private final PaymentAllocationService service = new PaymentAllocationService();
 
     @Test
+    void maturedLoanWithSettledFeesPaysPenaltyBeforePrincipal() {
+        LocalDate date = LocalDate.of(2026, 12, 1);
+        BigDecimal penalty = new BigDecimal("649677.42");
+        BigDecimal principal = new BigDecimal("1000000.00");
+
+        var partial = service.allocateDueInstallments(new BigDecimal("300000.00"),
+                penalty, BigDecimal.ZERO, principal, date, List.of()).total();
+        assertEquals(new BigDecimal("300000.00"), partial.penalty());
+        assertEquals(new BigDecimal("349677.42"), penalty.subtract(partial.penalty()));
+        assertEquals(new BigDecimal("0.00"), partial.principal());
+
+        var larger = service.allocateDueInstallments(new BigDecimal("700000.00"),
+                penalty, BigDecimal.ZERO, principal, date, List.of()).total();
+        assertEquals(penalty, larger.penalty());
+        assertEquals(new BigDecimal("50322.58"), larger.principal());
+        assertEquals(new BigDecimal("0.00"), larger.interest());
+        assertEquals(new BigDecimal("0.00"), larger.managementFee());
+    }
+
+    @Test
     void allocatesPaymentInContractualOrderWithoutCapitalizingFeesOrPenalty() {
         PaymentAllocationService.Allocation result = service.allocate(
                 new BigDecimal("1200000.00"),

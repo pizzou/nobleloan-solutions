@@ -721,36 +721,17 @@ public class PaymentService {
                 // PENALTY REMAINING
                 // ============================================================
 
-                BigDecimal penaltyRemainingBeforePayment = roundMoney(
-                                totalPenalty
-                                                .subtract(
-                                                                penaltyAlreadyPaid)
-                                                .max(ZERO));
+                BigDecimal penaltyRemainingBeforePayment = unpaidPenaltyForPosting(
+                                loan, totalPenalty.subtract(penaltyAlreadyPaid), newlyCalculatedPenalty,
+                                requiredPenaltyToDate, today);
 
-                // ============================================================
-                // PAYMENT ALLOCATION — CANONICAL ORDER
-                // ============================================================
-                // Penalty -> interest and management fee equally -> principal -> extension fee.
-                // Fees and penalties stay separate and never increase principal.
-
-                // Imported opening assessments can exceed the contract-based replay.
-                // Stop before saving the receipt or its cash journal while the allocation is disputed.
-                if (Boolean.TRUE.equals(loan.getImported()) && penaltyRemainingBeforePayment.signum() > 0) {
-                        BigDecimal penaltyPaidOnLoan = roundMoney(safe(loan.getPenaltiesPaidDecimal()));
-                        BigDecimal formulaUnpaid = requiredPenaltyToDate.subtract(penaltyPaidOnLoan).max(ZERO);
-                        if (penaltyRemainingBeforePayment.subtract(formulaUnpaid).compareTo(ONE_CENT) > 0) {
-                                throw new IllegalStateException(
-                                                "Payment was not posted for " + loan.getReferenceNumber()
-                                                                + ". The imported unpaid penalty is "
-                                                                + penaltyRemainingBeforePayment.toPlainString()
-                                                                + " and the loan's penalty calculation gives "
-                                                                + roundMoney(formulaUnpaid).toPlainString()
-                                                                + " as of " + today
-                                                                + ". Review the original receipts in the loan's historical corrections"
-                                                                + " before retrying this approval.");
-                        }
-                }
-
+                // Payment allocation: penalty, interest and management fee equally,
+                // principal, then extension fee. Fees never increase principal.
+                LocalDate firstPenaltyDay = FinancialPolicy.firstContractPenaltyDate(loan);
+                boolean matured = firstPenaltyDay != null
+                                && !today.isBefore(firstPenaltyDay.minusDays(FinancialPolicy.PENALTY_GRACE_DAYS + 1L));
+                boolean interestSettled = matured && safe(loan.getInterestOutstandingDecimal()).signum() == 0;
+                boolean managementSettled = matured && safe(loan.getManagementFeeOutstandingDecimal()).signum() == 0;
                 long selectedId = installment.getId() == null ? 0L : installment.getId();
                 Map<Long, Payment> otherDueInstallments = new HashMap<>();
                 List<PaymentAllocationService.InstallmentDue> dueCharges = new java.util.ArrayList<>();
@@ -763,13 +744,11 @@ public class PaymentService {
                         otherDueInstallments.put(row.getId(), row);
                         dueCharges.add(new PaymentAllocationService.InstallmentDue(
                                         row.getId(), row.getDueDate(),
-                                        row.getCycleManagementFeeRemainingDecimal(),
-                                        row.getCycleInterestRemainingDecimal()));
+                                        managementSettled ? ZERO : row.getCycleManagementFeeRemainingDecimal(),
+                                        interestSettled ? ZERO : row.getCycleInterestRemainingDecimal()));
                 }
                 LocalDate selectedChargeDate = cycleDueDate;
-                LocalDate firstPenaltyDay = FinancialPolicy.firstContractPenaltyDate(loan);
-                if (Boolean.TRUE.equals(loan.getImported()) && firstPenaltyDay != null
-                                && !today.isBefore(firstPenaltyDay.minusDays(FinancialPolicy.PENALTY_GRACE_DAYS + 1L))) {
+                if (Boolean.TRUE.equals(loan.getImported()) && matured) {
                         // A matured imported loan may have verified contractual balances
                         // without a full installment schedule. All remaining contractual fees
                         // are due at maturity. Add only the amounts not represented by other rows.
@@ -788,6 +767,15 @@ public class PaymentService {
                         if (selectedChargeDate.isAfter(today)) {
                                 selectedChargeDate = today;
                         }
+                }
+                // A stale installment balance cannot reopen a settled fee after maturity.
+                if (interestSettled) {
+                        remainingInterestBeforePayment = ZERO;
+                        totalCycleInterestDue = interestAlreadyPaidThisCycle;
+                }
+                if (managementSettled) {
+                        remainingManagementFeeBeforePayment = ZERO;
+                        totalCycleManagementFeeDue = managementFeeAlreadyPaidThisCycle;
                 }
                 dueCharges.add(new PaymentAllocationService.InstallmentDue(
                                 selectedId, selectedChargeDate, remainingManagementFeeBeforePayment,
@@ -815,12 +803,16 @@ public class PaymentService {
 
                 BigDecimal penaltyPaidThisPayment = roundMoney(allocation.penalty());
 
-                BigDecimal totalPenaltyPaid = roundMoney(
-                                penaltyAlreadyPaid.add(penaltyPaidThisPayment))
-                                .min(totalPenalty);
+                BigDecimal totalPenaltyPaid = roundMoney(penaltyAlreadyPaid.add(penaltyPaidThisPayment));
+                BigDecimal installmentPenaltyAfterPayment = totalPenalty;
+                if (Boolean.TRUE.equals(loan.getImported())) {
+                        installmentPenaltyAfterPayment = totalPenalty.max(totalPenaltyPaid);
+                } else {
+                        totalPenaltyPaid = totalPenaltyPaid.min(totalPenalty);
+                }
 
                 BigDecimal remainingPenaltyAfterPayment = roundMoney(
-                                totalPenalty.subtract(totalPenaltyPaid).max(ZERO));
+                                penaltyRemainingBeforePayment.subtract(penaltyPaidThisPayment).max(ZERO));
 
                 BigDecimal extensionFeeOutstandingBeforePayment = roundMoney(
                                 safe(loan.getExtensionFeeOutstandingDecimal())).max(ZERO);
@@ -1014,7 +1006,7 @@ public class PaymentService {
                                 totalPrincipalPaid);
 
                 installment.setPenalty(
-                                totalPenalty);
+                                installmentPenaltyAfterPayment);
 
                 installment.setPenaltyPaid(
                                 totalPenaltyPaid);
@@ -2287,6 +2279,30 @@ public class PaymentService {
         // ================================================================
         // TRANSACTION ID
         // ================================================================
+
+        BigDecimal unpaidPenaltyForPosting(
+                        Loan loan, BigDecimal installmentUnpaid, BigDecimal newAccrual,
+                        BigDecimal formulaAssessed, LocalDate asOf) {
+                if (!Boolean.TRUE.equals(loan.getImported())) {
+                        return roundMoney(installmentUnpaid.max(ZERO));
+                }
+
+                // Imported payments can exist in the loan opening totals without an installment row.
+                BigDecimal paid = roundMoney(safe(loan.getPenaltiesPaidDecimal()));
+                BigDecimal recordedUnpaid = roundMoney(safe(loan.getPenaltiesAssessedDecimal())
+                                .add(newAccrual).subtract(paid).max(ZERO));
+                BigDecimal formulaUnpaid = roundMoney(formulaAssessed.subtract(paid).max(ZERO));
+                if (recordedUnpaid.subtract(formulaUnpaid).compareTo(ONE_CENT) > 0) {
+                        throw new IllegalStateException(
+                                        "Payment was not posted for " + loan.getReferenceNumber()
+                                                        + ". The imported unpaid penalty is " + recordedUnpaid.toPlainString()
+                                                        + " and the loan's penalty calculation gives " + formulaUnpaid.toPlainString()
+                                                        + " as of " + asOf
+                                                        + ". Review the original receipts in the loan's historical corrections"
+                                                        + " before retrying this approval.");
+                }
+                return recordedUnpaid;
+        }
 
         private LocalDate resolveEarliestPenaltyDate(Loan loan, LocalDate asOf) {
                 LocalDate first = FinancialPolicy.firstContractPenaltyDate(loan);

@@ -16,6 +16,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Arrays;
 import java.util.Optional;
@@ -62,6 +63,34 @@ class PaymentServiceTest {
 
         @InjectMocks
         private PaymentService paymentService;
+
+        @Test
+        void importedPenaltyAllocationCreditsPaymentsRecordedOnlyOnTheLoan() {
+                Loan loan = Loan.builder().imported(true)
+                                .penaltiesAssessed(new BigDecimal("749677.42"))
+                                .penaltiesPaid(new BigDecimal("100000.00"))
+                                .build();
+
+                assertThat(paymentService.unpaidPenaltyForPosting(
+                                loan, new BigDecimal("749677.42"), BigDecimal.ZERO,
+                                new BigDecimal("749677.42"), LocalDate.of(2026, 12, 1)))
+                                .isEqualByComparingTo("649677.42");
+        }
+
+        @Test
+        void importedPenaltyAllocationStillBlocksAnActualAssessmentMismatch() {
+                Loan loan = Loan.builder().imported(true).referenceNumber("NLS-TEST")
+                                .penaltiesAssessed(new BigDecimal("849677.42"))
+                                .penaltiesPaid(new BigDecimal("100000.00"))
+                                .build();
+
+                assertThatThrownBy(() -> paymentService.unpaidPenaltyForPosting(
+                                loan, new BigDecimal("749677.42"), BigDecimal.ZERO,
+                                new BigDecimal("749677.42"), LocalDate.of(2026, 12, 1)))
+                                .isInstanceOf(IllegalStateException.class)
+                                .hasMessageContaining("749677.42")
+                                .hasMessageContaining("649677.42");
+        }
 
         @Test
         void existingLoanBelowIssuanceMinimumReachesPaymentHistoryLookup() {
