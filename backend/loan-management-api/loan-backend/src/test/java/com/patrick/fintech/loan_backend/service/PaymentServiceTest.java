@@ -1,6 +1,9 @@
 package com.patrick.fintech.loan_backend.service;
 
 import com.patrick.fintech.loan_backend.event.PaymentEventPublisher;
+import com.patrick.fintech.loan_backend.model.Loan;
+import com.patrick.fintech.loan_backend.model.LoanStatus;
+import com.patrick.fintech.loan_backend.model.Organization;
 import com.patrick.fintech.loan_backend.model.Payment;
 import com.patrick.fintech.loan_backend.repository.AuditLogRepository;
 import com.patrick.fintech.loan_backend.repository.LoanRepository;
@@ -15,8 +18,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Arrays;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class PaymentServiceTest {
@@ -56,6 +62,27 @@ class PaymentServiceTest {
 
         @InjectMocks
         private PaymentService paymentService;
+
+        @Test
+        void existingLoanBelowIssuanceMinimumReachesPaymentHistoryLookup() {
+                IllegalStateException historyUnavailable = new IllegalStateException("Test payment history unavailable");
+                Organization organization = new Organization();
+                organization.setId(1L);
+                Loan loan = Loan.builder()
+                                .id(10L)
+                                .organization(organization)
+                                .amount(new BigDecimal("750000.00"))
+                                .durationMonths(3)
+                                .status(LoanStatus.ACTIVE)
+                                .build();
+
+                when(loanRepo.findByIdForUpdate(10L)).thenReturn(Optional.of(loan));
+                when(paymentRepo.findByLoanId(10L)).thenThrow(historyUnavailable);
+
+                assertThatThrownBy(() -> paymentService.recordPayment(
+                                10L, new BigDecimal("260000.00"), "bank transfer", null, "BANK", null, null))
+                                .isSameAs(historyUnavailable);
+        }
 
         @Test
         void schedulePlaceholderMustStillBeFirstInterestCalculation() {

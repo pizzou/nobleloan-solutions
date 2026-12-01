@@ -94,8 +94,6 @@ public class PaymentService {
 
         private static final BigDecimal ONE_CENT = new BigDecimal("0.01");
 
-        private static final BigDecimal MIN_LOAN_AMOUNT = new BigDecimal("1000000.00");
-
         private static final int MAX_LOAN_DURATION_MONTHS = 6;
 
         private static final String BORROWER_REFUNDS_PAYABLE_ACCOUNT = "2100";
@@ -180,16 +178,9 @@ public class PaymentService {
                 // BASIC LOAN VALIDATION
                 // ============================================================
 
-                BigDecimal grossPrincipal = roundMoney(
-                                safe(
-                                                loan.getAmountDecimal()));
-
-                if (grossPrincipal.compareTo(
-                                MIN_LOAN_AMOUNT) < 0) {
-
-                        throw new IllegalStateException(
-                                        "Loan principal is below the platform minimum of "
-                                                        + MIN_LOAN_AMOUNT);
+                // The minimum for issuing a loan does not govern repayments on existing loans.
+                if (roundMoney(safe(loan.getAmountDecimal())).signum() <= 0) {
+                        throw new IllegalStateException("The loan's recorded principal must be greater than zero.");
                 }
 
                 Integer duration = loan.getDurationMonths();
@@ -749,7 +740,14 @@ public class PaymentService {
                         BigDecimal formulaUnpaid = requiredPenaltyToDate.subtract(penaltyPaidOnLoan).max(ZERO);
                         if (penaltyRemainingBeforePayment.subtract(formulaUnpaid).compareTo(ONE_CENT) > 0) {
                                 throw new IllegalStateException(
-                                                "Payment was not posted. The imported penalty balance requires reconciliation.");
+                                                "Payment was not posted for " + loan.getReferenceNumber()
+                                                                + ". The imported unpaid penalty is "
+                                                                + penaltyRemainingBeforePayment.toPlainString()
+                                                                + " and the loan's penalty calculation gives "
+                                                                + roundMoney(formulaUnpaid).toPlainString()
+                                                                + " as of " + today
+                                                                + ". Review the original receipts in the loan's historical corrections"
+                                                                + " before retrying this approval.");
                         }
                 }
 

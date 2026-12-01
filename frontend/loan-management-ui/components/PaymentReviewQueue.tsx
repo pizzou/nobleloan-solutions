@@ -32,6 +32,7 @@ export default function PaymentReviewQueue({ owner, refresh, onPosted }: {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [decisionError, setDecisionError] = useState<{ id: number; message: string } | null>(null);
   const [status, setStatus] = useState("");
   const [rejectId, setRejectId] = useState<number | null>(null);
   const [reason, setReason] = useState("");
@@ -40,6 +41,7 @@ export default function PaymentReviewQueue({ owner, refresh, onPosted }: {
     let current = true;
     setLoading(true);
     setError("");
+    setDecisionError(null);
     paymentApi.reviews(pendingOnly, page)
       .then((result) => {
         if (current) setRows(Array.isArray(result) ? result as Review[] : []);
@@ -63,7 +65,7 @@ export default function PaymentReviewQueue({ owner, refresh, onPosted }: {
     if (!accept && !reason.trim()) return;
     setBusy(true);
     setStatus("");
-    setError("");
+    setDecisionError(null);
     try {
       await paymentApi.decideReview(review.id, accept, reason.trim());
       setRows((current) => pendingOnly
@@ -77,7 +79,10 @@ export default function PaymentReviewQueue({ owner, refresh, onPosted }: {
       setReload((value) => value + 1);
       if (accept) onPosted();
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "The decision could not be saved.");
+      setDecisionError({
+        id: review.id,
+        message: error instanceof Error ? error.message : "The decision could not be saved.",
+      });
     } finally {
       setBusy(false);
     }
@@ -135,6 +140,11 @@ export default function PaymentReviewQueue({ owner, refresh, onPosted }: {
                     {review.status === "PENDING" ? "Pending verification" : review.status === "APPROVED" ? "Posted" : "Rejected"}
                   </span>
                 </div>
+                {decisionError?.id === review.id && (
+                  <p role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900">
+                    {decisionError.message}
+                  </p>
+                )}
                 {owner && review.status === "PENDING" && (
                   rejectId === review.id ? (
                     <form className="mt-3 space-y-2" onSubmit={(event) => { event.preventDefault(); void decide(review, false); }}>
