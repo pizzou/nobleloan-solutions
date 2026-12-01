@@ -370,12 +370,40 @@ html { scroll-behavior: smooth; }
 .site-public-background {
   background-color: #f3f6fb;
   background-image:
-    radial-gradient(ellipse 52rem 46rem at 96% 18rem, rgb(229 189 103 / 24%), transparent 85%),
-    radial-gradient(ellipse 62rem 60rem at 0 43rem, rgb(139 175 221 / 27%), transparent 86%),
+    radial-gradient(ellipse 52rem 46rem at 96% 16rem, rgb(229 189 103 / 34%), transparent 85%),
+    radial-gradient(ellipse 62rem 60rem at 0 21rem, rgb(139 175 221 / 38%), transparent 86%),
     radial-gradient(ellipse 62rem 54rem at 100% 112rem, rgb(158 184 220 / 24%), transparent 88%);
 }
 
+.site-public-hero-overlay {
+  background: linear-gradient(
+    to bottom,
+    rgb(8 26 49 / 4%),
+    rgb(8 26 49 / 20%) 15%,
+    rgb(8 26 49 / 92%) 39%,
+    rgb(8 26 49 / 98%)
+  );
+}
+
+@media (min-width: 1024px) {
+  .site-public-hero-overlay {
+    background: linear-gradient(
+      to right,
+      #081a31 22%,
+      rgb(8 26 49 / 96%) 35%,
+      rgb(8 26 49 / 83%) 52%,
+      rgb(8 26 49 / 12%) 73%,
+      rgb(8 26 49 / 7%)
+    );
+  }
+}
+
 @media (prefers-reduced-transparency: reduce) {
+  .site-public-hero-photo,
+  .site-public-hero-overlay {
+    display: none;
+  }
+
   .site-public-background {
     background-image: none;
   }

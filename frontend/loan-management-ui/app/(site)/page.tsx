@@ -126,32 +126,38 @@ export default function HomePage() {
 
   return (
     <div className="text-[#0F1B3D]">
-      <section className="relative isolate overflow-hidden bg-[#081A31] text-white">
-        <div className="mx-auto grid max-w-7xl gap-8 px-5 py-11 sm:px-8 sm:py-16 lg:grid-cols-[1fr_.88fr] lg:items-center lg:gap-14 lg:py-20">
-          <div>
+      <section className="relative isolate overflow-hidden bg-[#081A31] text-white" aria-labelledby="home-hero-title">
+        <div className="site-public-hero-photo absolute inset-0 lg:left-[22%]" aria-hidden="true">
+          <Image
+            src="/hero-borrower.webp"
+            alt=""
+            fill
+            priority
+            sizes="(min-width: 1024px) 78vw, 100vw"
+            className="object-cover object-[center_30%]"
+          />
+        </div>
+        <div className="site-public-hero-overlay pointer-events-none absolute inset-0" aria-hidden="true" />
+        <div className="relative mx-auto flex max-w-7xl items-end px-5 pb-12 pt-56 sm:px-8 sm:pb-16 sm:pt-72 lg:min-h-[34rem] lg:items-center lg:py-20">
+          <div className="max-w-xl">
             <p className="mb-5 flex items-center gap-3 text-sm font-semibold text-[#F5CE6A]">
               <span className="h-px w-8 bg-[#F5CE6A]" aria-hidden="true" />
               Lending in {tenant.country || "Rwanda"}
             </p>
-            <h1 className="max-w-xl text-[clamp(2.6rem,6vw,5.25rem)] font-semibold leading-[1.02] tracking-[-0.055em]">
+            <h1 id="home-hero-title" className="text-[clamp(2.6rem,6vw,5.25rem)] font-semibold leading-[1.02] tracking-[-0.055em]">
               Loans for your life <span className="text-[#F5CE6A]">and business.</span>
             </h1>
-            <p className="mt-5 max-w-lg text-base leading-7 text-slate-300 sm:text-lg">
+            <p className="mt-5 max-w-lg text-base leading-7 text-slate-100 sm:text-lg">
               Compare financing for personal needs, business, vehicles, and agriculture. Estimate your repayments before you apply.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link href="/apply" className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-[#F5CE6A] px-6 py-3 text-sm font-bold text-[#081A31] hover:bg-[#FBE199]">
                 Start an application <ArrowRight size={18} aria-hidden="true" />
               </Link>
-              <Link href="#loan-products" className="inline-flex min-h-12 items-center rounded-lg border border-white/45 px-6 py-3 text-sm font-semibold hover:bg-white/10">
+              <Link href="#loan-products" className="inline-flex min-h-12 items-center rounded-lg border border-white/60 bg-[#081A31]/50 px-6 py-3 text-sm font-semibold hover:bg-[#081A31]/80">
                 Compare loans
               </Link>
             </div>
-          </div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-white/15 bg-[#112B4B] sm:aspect-[16/9] lg:aspect-[6/5]">
-            <Image src="/hero-borrower.webp" alt="" fill priority
-              sizes="(min-width: 1280px) 540px, (min-width: 1024px) 43vw, 100vw"
-              className="object-cover object-center" />
           </div>
         </div>
       </section>
