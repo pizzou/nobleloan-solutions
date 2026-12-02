@@ -799,7 +799,7 @@ export const paymentApi = {
       headers: {
         "Idempotency-Key": key,
       },
-    }).then((response) => unwrap(response.data));
+    }).then((response) => unwrap(response.data) as { reference?: string } | undefined);
   },
 
   reviews: (pendingOnly: boolean, page: number) =>

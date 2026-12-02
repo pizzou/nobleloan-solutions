@@ -61,7 +61,7 @@ export default function PaymentReviewQueue({ owner, refresh, onPosted }: {
 
   async function decide(review: Review, accept: boolean) {
     if (busy) return;
-    if (accept && !window.confirm(`Confirm you verified ${amountLabel(review)} against the bank or collection record for reference ${review.reference}. Approval posts the payment.`)) return;
+    if (accept && !window.confirm(`Confirm you verified ${amountLabel(review)} against the bank or collection record. Payment reference: ${review.reference}. Approval posts the payment.`)) return;
     if (!accept && !reason.trim()) return;
     setBusy(true);
     setStatus("");
@@ -94,7 +94,7 @@ export default function PaymentReviewQueue({ owner, refresh, onPosted }: {
         <div>
           <h2 className="font-semibold text-slate-900">{owner ? "Payment reviews" : "My payment requests"}</h2>
           <p className="mt-1 text-sm text-slate-600">
-            {owner ? "Verify the transaction reference against your bank or collection record before approving."
+            {owner ? "Verify the payment against your bank or collection record before approving."
               : "The Business Owner reviews each request. Loan balances update after approval."}
           </p>
         </div>

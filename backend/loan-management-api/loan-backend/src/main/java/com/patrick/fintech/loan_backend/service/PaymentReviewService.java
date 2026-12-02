@@ -21,10 +21,12 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.UUID;
 
 import static com.patrick.fintech.loan_backend.model.PaymentReview.Status.*;
 
@@ -68,7 +70,12 @@ public class PaymentReviewService {
         String method = text(input.paymentMethod(), 32, "Payment method", false);
         method = method == null ? "BANK_TRANSFER" : method.toUpperCase(Locale.ROOT);
         if (!METHODS.contains(method)) throw new IllegalArgumentException("Unsupported payment method");
-        String reference = text(input.transactionId(), 100, "Bank transaction or receipt reference", true);
+        String reference = text(input.transactionId(), 100, "Bank transaction or receipt reference", false);
+        if (reference == null) {
+            // Retries with the same organization and request key must keep the same reference.
+            byte[] identity = ("payment-review:" + org + ":" + requestKey).getBytes(StandardCharsets.UTF_8);
+            reference = "PAY-" + UUID.nameUUIDFromBytes(identity);
+        }
         String channel = text(input.channel(), 50, "Channel", false);
         String notes = text(input.notes(), 2000, "Notes", false);
 

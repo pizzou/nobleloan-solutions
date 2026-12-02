@@ -1613,11 +1613,6 @@ export default function LoanDetailPage() {
       return;
     }
 
-    if (!payForm.transactionId.trim()) {
-      setMsg({ type: "error", text: "Enter the bank transaction or receipt reference." });
-      return;
-    }
-
     setPaying(true);
     setMsg(null);
 
@@ -1633,11 +1628,13 @@ export default function LoanDetailPage() {
     }
 
     try {
-      await paymentApi.record(loanId, body, idempotencyKey);
+      const review = await paymentApi.record(loanId, body, idempotencyKey);
 
       setMsg({
         type: "success",
-        text: "Payment request submitted for Business Owner review.",
+        text: review?.reference
+          ? `Payment request ${review.reference} submitted for Business Owner review.`
+          : "Payment request submitted for Business Owner review.",
       });
 
       setPayOpen(false);
@@ -3954,10 +3951,9 @@ export default function LoanDetailPage() {
                 </Select>
               </FormGroup>
 
-              <FormGroup label="Bank transaction or receipt reference" required>
+              <FormGroup label="Bank transaction or receipt reference (optional)">
                 <Input
-                  required
-                  placeholder="Reference from the payment record"
+                  placeholder="Leave blank to generate a payment reference"
                   value={payForm.transactionId}
                   onChange={(e) =>
                     setPayForm((f) => ({

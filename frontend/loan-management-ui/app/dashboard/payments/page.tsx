@@ -423,19 +423,13 @@ export default function PaymentsPage() {
       return;
     }
 
-    if (!transactionId.trim()) {
-      setConfirming(false);
-      setError("Enter the bank transaction or receipt reference.");
-      return;
-    }
-
     setConfirming(false);
     setSaving(true);
     setError("");
     setSuccess("");
 
     try {
-      await paymentApi.record(
+      const review = await paymentApi.record(
         loan.id,
         {
           amount: paymentAmount,
@@ -448,7 +442,7 @@ export default function PaymentsPage() {
       );
 
       setSuccess(
-        `Payment request for ${money(paymentAmount, loan.currency || "RWF")} submitted for Business Owner review.`,
+        `Payment request for ${money(paymentAmount, loan.currency || "RWF")} submitted for Business Owner review.${review?.reference ? ` Reference: ${review.reference}` : ""}`,
       );
 
       setAmount("");
@@ -890,11 +884,10 @@ export default function PaymentsPage() {
                   </div>
 
                   <Field
-                    label="Bank transaction or receipt reference"
-                    required
+                    label="Bank transaction or receipt reference (optional)"
                     value={transactionId}
                     onChange={setTransactionId}
-                    placeholder="External transaction reference"
+                    placeholder="Leave blank to generate a payment reference"
                   />
 
                   <div>
@@ -944,7 +937,7 @@ export default function PaymentsPage() {
                   <button
                     type="button"
                     onClick={() => setConfirming(true)}
-                    disabled={saving || !amount || !transactionId.trim()}
+                    disabled={saving || !amount}
                     className="w-full rounded-xl bg-[#0D6B3E] px-5 py-3.5 text-sm font-black text-white shadow-sm transition hover:bg-[#095832] hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {saving ? "Submitting…" : "Review request"}

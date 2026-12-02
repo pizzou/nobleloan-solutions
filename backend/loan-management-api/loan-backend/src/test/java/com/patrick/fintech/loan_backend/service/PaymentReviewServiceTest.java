@@ -57,6 +57,18 @@ class PaymentReviewServiceTest {
     }
 
     @Test
+    void missingReferenceIsGeneratedOnceAndUsedForPosting() {
+        var input = new PaymentReviewService.Request(new BigDecimal("250.00"), "CASH", null, null, null);
+        var first = service.submit(20L, staff, "request", input);
+        assertThat(first.reference()).matches("PAY-[0-9a-f-]{36}");
+        assertThat(service.submit(20L, staff, "request", input).reference()).isEqualTo(first.reference());
+        verify(reviews).saveAndFlush(any(PaymentReview.class));
+
+        service.decide(30L, owner, true, null);
+        verify(payments).recordPayment(20L, input.amount(), "CASH", first.reference(), null, null, owner);
+    }
+
+    @Test
     void submissionQueuesOneEmailAndOwnerApprovalPostsExactlyOnce() {
         assertThat(service.submit(20L, staff, "request", request).status()).isEqualTo(PaymentReview.Status.PENDING);
         service.submit(20L, staff, "request", request);
