@@ -1038,6 +1038,13 @@ public class LegacyLoanImportRowService {
                         BigDecimal totalHistoricalManagementFee = money(
                                         managementFeePaidHistorical.add(managementFeeOutstandingHistorical));
 
+                        String feeScheduleError = flatFeeScheduleError(amount, durationMonths,
+                                        effectiveInterestRate, effectiveManagementFeeRate,
+                                        totalHistoricalInterest, totalHistoricalManagementFee);
+                        if (feeScheduleError != null) {
+                                return fail(rowNumber, feeScheduleError);
+                        }
+
                         if (interestPaidGiven != null || managementFeePaidGiven != null
                                         || principalPaidGiven != null || principalBalanceGiven != null
                                         || penaltiesPaidGiven != null || extensionFeePaidGiven != null) {
@@ -1651,31 +1658,55 @@ public class LegacyLoanImportRowService {
                  * For RWF 10,000,000 over 3 months this produces total recurring
                  * charges of RWF 2,000,000 and total repayable of RWF 12,000,000.
                  */
-                BigDecimal balance = normalizedPrincipal;
-                BigDecimal totalInterest = ZERO;
-                BigDecimal totalManagementFee = ZERO;
-                BigDecimal firstInstallment = ZERO;
+                ContractCharges charges = contractCharges(normalizedPrincipal, months, interestRate, managementFeeRate);
+                BigDecimal totalRepayable = money(
+                                normalizedPrincipal.add(charges.interest()).add(charges.management()));
 
-                for (int month = 1; month <= months; month++) {
-                        FinancialPolicy.ScheduleLine line = FinancialPolicy.contractualScheduleLine(
-                                        balance,
-                                        months - month + 1,
-                                        interestRate,
-                                        managementFeeRate);
+                return new BigDecimal[] { charges.firstInstallment(), totalRepayable };
+        }
 
-                        if (month == 1) {
-                                firstInstallment = line.installment();
+        static String flatFeeScheduleError(BigDecimal principal, int months,
+                        BigDecimal interestRate, BigDecimal managementRate,
+                        BigDecimal importedInterest, BigDecimal importedManagement) {
+                ContractCharges expected = contractCharges(principal, months, interestRate, managementRate);
+                BigDecimal flatInterest = FinancialPolicy.contractualMonthlyCharge(principal, interestRate)
+                                .multiply(BigDecimal.valueOf(months));
+                BigDecimal flatManagement = FinancialPolicy.contractualMonthlyCharge(principal, managementRate)
+                                .multiply(BigDecimal.valueOf(months));
+                boolean flatInterestOverstates = importedInterest.compareTo(flatInterest) == 0
+                                && importedInterest.compareTo(expected.interest()) > 0;
+                boolean flatManagementOverstates = importedManagement.compareTo(flatManagement) == 0
+                                && importedManagement.compareTo(expected.management()) > 0;
+                if (!flatInterestOverstates && !flatManagementOverstates) {
+                        return null;
+                }
+                return "Imported fees match a flat charge on the original principal and exceed the reducing-principal schedule. "
+                                + "Interest supplied: " + importedInterest.toPlainString()
+                                + "; calculated: " + expected.interest().toPlainString()
+                                + ". Management fee supplied: " + importedManagement.toPlainString()
+                                + "; calculated: " + expected.management().toPlainString()
+                                + ". Check the signed schedule and correct the paid and outstanding fee columns before importing.";
+        }
+
+        private static ContractCharges contractCharges(BigDecimal principal, int months,
+                        BigDecimal interestRate, BigDecimal managementRate) {
+                BigDecimal balance = principal;
+                BigDecimal interest = BigDecimal.ZERO;
+                BigDecimal management = BigDecimal.ZERO;
+                BigDecimal first = BigDecimal.ZERO;
+                for (int remaining = months; remaining > 0; remaining--) {
+                        var line = FinancialPolicy.contractualScheduleLine(balance, remaining, interestRate, managementRate);
+                        if (remaining == months) {
+                                first = line.installment();
                         }
-                        totalInterest = totalInterest.add(line.interest());
-                        totalManagementFee = totalManagementFee.add(line.managementFee());
+                        interest = interest.add(line.interest());
+                        management = management.add(line.managementFee());
                         balance = line.remainingBalance();
                 }
-
-                BigDecimal totalRepayable = money(
-                                normalizedPrincipal.add(totalInterest).add(totalManagementFee));
-
-                return new BigDecimal[] { money(firstInstallment), totalRepayable };
+                return new ContractCharges(interest, management, first);
         }
+
+        private record ContractCharges(BigDecimal interest, BigDecimal management, BigDecimal firstInstallment) {}
 
         // ================================================================
         // IMPORT CONTEXT VALIDATION

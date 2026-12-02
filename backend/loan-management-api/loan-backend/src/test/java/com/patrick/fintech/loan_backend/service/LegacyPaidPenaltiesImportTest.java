@@ -1,5 +1,6 @@
 package com.patrick.fintech.loan_backend.service;
 
+import java.math.BigDecimal;
 import com.patrick.fintech.loan_backend.util.LedgerFileParser;
 import com.patrick.fintech.loan_backend.util.StreamingLedgerFileParser;
 import org.apache.poi.ss.usermodel.Row;
@@ -62,6 +63,18 @@ class LegacyPaidPenaltiesImportTest {
         assertEquals("825000.00", loan.get("penalties_paid"));
         assertEquals("20325000.00", loan.get("total_repayable"));
         assertEquals(status, loan.get("status"));
+    }
+
+    @Test
+    void flagsFlatFeesFromImportedThreeMonthLoan() {
+        BigDecimal principal = new BigDecimal("2000000");
+        BigDecimal rate = new BigDecimal("5");
+        org.junit.jupiter.api.Assertions.assertTrue(
+                LegacyLoanImportRowService.flatFeeScheduleError(principal, 3, rate, rate,
+                        new BigDecimal("300000"), new BigDecimal("300000")).contains("200000.00"));
+        org.junit.jupiter.api.Assertions.assertNull(
+                LegacyLoanImportRowService.flatFeeScheduleError(principal, 3, rate, rate,
+                        new BigDecimal("200000"), new BigDecimal("200000")));
     }
 
     @Test
