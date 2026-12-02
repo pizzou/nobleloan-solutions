@@ -189,7 +189,16 @@ export default function ResetPasswordPage() {
             </button>
           </form>
         )}
-        <div className="mt-6 text-center text-sm">
+        <div className="mt-6 flex flex-col items-center gap-3 text-sm">
+          {!completed && (
+            <Link
+              href="/forgot-password"
+              className="font-semibold underline underline-offset-4"
+              style={{ color: BLUE }}
+            >
+              Request a new reset link
+            </Link>
+          )}
           <Link
             href="/login"
             className="font-semibold hover:underline"
