@@ -17,6 +17,7 @@ class CollectionCaseResponseTest {
                 .borrower(borrower).currency("RWF").imported(true)
                 .startDate(LocalDate.of(2026, 1, 1))
                 .nextDueDate(LocalDate.of(2026, 3, 1))
+                .maturityDate(LocalDate.of(2026, 4, 1))
                 .amount(new BigDecimal("2000000"))
                 .outstandingBalance(new BigDecimal("1000000"))
                 .totalRepayable(new BigDecimal("2350000"))
@@ -32,6 +33,8 @@ class CollectionCaseResponseTest {
         assertThat(result.loan().totalPaid()).isEqualByComparingTo("1200000");
         assertThat(result.loan().interestPaid()).isEqualByComparingTo("150000");
         assertThat(result.totalOutstanding()).isEqualByComparingTo("1150000");
+        assertThat(result.loan().contractDueDate()).isEqualTo(LocalDate.of(2026, 4, 1));
+        assertThat(result.loan().overdueFromDate()).isEqualTo(LocalDate.of(2026, 4, 5));
         assertThat(result.loan().nextDueDate()).isEqualTo(LocalDate.of(2026, 3, 1));
     }
 }

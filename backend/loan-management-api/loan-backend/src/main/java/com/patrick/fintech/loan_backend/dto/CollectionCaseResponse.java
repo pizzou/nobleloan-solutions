@@ -4,6 +4,7 @@ import com.patrick.fintech.loan_backend.model.Borrower;
 import com.patrick.fintech.loan_backend.model.CollectionCase;
 import com.patrick.fintech.loan_backend.model.Loan;
 import com.patrick.fintech.loan_backend.model.User;
+import com.patrick.fintech.loan_backend.util.FinancialPolicy;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
@@ -28,7 +29,8 @@ public record CollectionCaseResponse(
                                BigDecimal outstandingBalance, BigDecimal totalPaid,
                                BigDecimal principalPaid, BigDecimal interestPaid,
                                BigDecimal managementFeePaid, LocalDate nextDueDate,
-                               LocalDate startDate, Boolean imported, BorrowerSnapshot borrower) {}
+                               LocalDate startDate, Boolean imported, BorrowerSnapshot borrower,
+                               LocalDate contractDueDate, LocalDate overdueFromDate) {}
     public record AgentSnapshot(Long id, String name) {}
 
     public static CollectionCaseResponse from(CollectionCase c) {
@@ -37,11 +39,14 @@ public record CollectionCaseResponse(
         User u = c.getAssignedAgent();
         BorrowerSnapshot borrower = b == null ? null :
                 new BorrowerSnapshot(b.getId(), b.getFirstName(), b.getLastName(), b.getPhone());
+        LocalDate overdueFromDate = FinancialPolicy.firstContractPenaltyDate(l);
+        LocalDate contractDueDate = overdueFromDate == null ? null
+                : overdueFromDate.minusDays(FinancialPolicy.PENALTY_GRACE_DAYS + 1L);
         LoanSnapshot loan = l == null ? null : new LoanSnapshot(
                 l.getId(), l.getReferenceNumber(), l.getCurrency(),
                 l.getOutstandingBalance(), l.getTotalPaid(), l.getPrincipalPaid(),
                 l.getInterestPaid(), l.getManagementFeePaid(), l.getNextDueDate(),
-                l.getStartDate(), l.getImported(), borrower);
+                l.getStartDate(), l.getImported(), borrower, contractDueDate, overdueFromDate);
         BigDecimal aggregateOutstanding = l != null && l.getTotalRepayable() != null
                 ? l.getTotalRepayable().subtract(
                         l.getTotalPaid() == null ? BigDecimal.ZERO : l.getTotalPaid())

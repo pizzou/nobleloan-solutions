@@ -40,6 +40,8 @@ export interface CollectionCase {
     interestPaid?: number;
     managementFeePaid?: number;
     nextDueDate?: string;
+    contractDueDate?: string | null;
+    overdueFromDate?: string | null;
     startDate?: string;
     imported?: boolean;
     borrower?: {

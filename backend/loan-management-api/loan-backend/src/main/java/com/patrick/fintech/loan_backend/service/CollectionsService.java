@@ -18,7 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import com.patrick.fintech.loan_backend.util.FinancialPolicy;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.EnumMap;
@@ -160,6 +162,7 @@ public class CollectionsService {
         public int syncCasesFromOverdueLoans() {
 
                 int touched = 0;
+                LocalDate today = LocalDate.now(ZoneId.of("Africa/Kigali"));
 
                 List<Loan> delinquentLoans = loanRepo.findByStatusIn(
                                 DELINQUENT_STATUSES);
@@ -193,11 +196,10 @@ public class CollectionsService {
                                                         loan.getId())
                                         .orElse(null);
 
-                        int daysPastDue = loan.getDaysOverdue() != null
-                                        ? Math.max(
-                                                        loan.getDaysOverdue(),
-                                                        0)
-                                        : 0;
+                        int daysPastDue = FinancialPolicy.contractDaysOverdue(loan, today);
+                        if (daysPastDue == 0 && existingCase == null) {
+                                continue;
+                        }
 
                         CollectionCase.CollectionBucket bucket = bucketFor(
                                         daysPastDue);
@@ -266,7 +268,7 @@ public class CollectionsService {
                                         .subtract(money(loan.getTotalPaid())).max(ZERO);
 
                         collectionCase.setOverdueAmount(
-                                        outstanding);
+                                        daysPastDue > 0 ? outstanding : ZERO);
 
                         collectionCase.setTotalOutstanding(
                                         outstanding);

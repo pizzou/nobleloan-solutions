@@ -255,18 +255,16 @@ export default function CollectionsPage() {
                     {Number(
                       c.totalOutstanding ?? c.overdueAmount ?? 0,
                     ).toLocaleString(undefined, { maximumFractionDigits: 0 })}
-                    {c.loan?.nextDueDate && (
-                      <div className="text-[10px] font-normal text-gray-500">
-                        Due {c.loan.nextDueDate}
+                    {c.loan?.contractDueDate && (
+                      <div className="text-xs font-normal text-gray-600">
+                        Contract due {c.loan.contractDueDate}
                       </div>
                     )}
-                    {c.loan?.startDate &&
-                      c.loan?.nextDueDate &&
-                      c.loan.nextDueDate <= c.loan.startDate && (
-                        <div className="text-[10px] text-amber-700">
-                          Check due date
-                        </div>
-                      )}
+                    {c.loan?.overdueFromDate && (
+                      <div className="text-xs font-normal text-gray-600">
+                        Overdue from {c.loan.overdueFromDate}
+                      </div>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-gray-600">
                     {c.assignedAgent?.name ?? "—"}
