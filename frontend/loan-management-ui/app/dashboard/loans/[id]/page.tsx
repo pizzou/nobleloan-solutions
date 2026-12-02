@@ -2632,14 +2632,14 @@ export default function LoanDetailPage() {
             },
 
             {
-              label: "Outstanding",
+              label: "Principal Outstanding",
               value: fc(loan.outstandingBalance),
               Icon: IconClock,
               color: "#F59E0B",
             },
 
             {
-              label: "Management Fee",
+              label: "Scheduled Management Fee",
               value: fc(loan.managementFee),
               Icon: IconFileText,
               color: "#7C3AED",
