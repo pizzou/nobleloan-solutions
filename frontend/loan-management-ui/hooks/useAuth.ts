@@ -4,6 +4,7 @@ import { useState, useEffect, createContext, useContext } from "react";
 import { AuthResponse } from "@/types";
 import { authApi } from "@/services/api";
 import { clearSensitiveClientState } from "@/lib/securityCleanup";
+import { captureReauthDestination, rememberReauthDestination } from "@/lib/reauthReturn";
 import { noteSessionActivity } from "@/lib/sessionActivity";
 
 interface AuthCtx {
@@ -38,9 +39,9 @@ export function useAuth() {
   return useContext(AuthContext);
 }
 
-export function useAuthState() {
+export function useAuthState(checkSession = true) {
   const [user, setUser] = useState<AuthResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(checkSession);
   const [sessionError, setSessionError] = useState(false);
   const [sessionAttempt, setSessionAttempt] = useState(0);
 
@@ -51,6 +52,7 @@ export function useAuthState() {
   };
 
   useEffect(() => {
+    if (!checkSession) return;
     let mounted = true;
 
     // Do not restore authorization/display state from localStorage before the
@@ -74,7 +76,9 @@ export function useAuthState() {
         // out merely because the browser was refreshed at that moment.
         const status = error?.response?.status ?? error?.status;
         if (status === 401) {
+          const destination = captureReauthDestination();
           await clearSensitiveClientState();
+          rememberReauthDestination(destination);
           if (mounted) setUser(null);
         } else {
           setSessionError(true);
@@ -87,7 +91,7 @@ export function useAuthState() {
     return () => {
       mounted = false;
     };
-  }, [sessionAttempt]);
+  }, [checkSession, sessionAttempt]);
 
   const login = (userData: AuthResponse) => {
     if (
@@ -103,13 +107,15 @@ export function useAuthState() {
     setUser(userData);
   };
 
-  const logout = async () => {
+  const logout = async (resumeAfterSignIn = false) => {
+    const destination = resumeAfterSignIn ? captureReauthDestination() : null;
     try {
       await authApi.logout();
     } catch {
       /* local logout still completes */
     }
     await clearSensitiveClientState();
+    rememberReauthDestination(destination);
     setUser(null);
     if (typeof window !== "undefined") window.location.replace("/login");
   };

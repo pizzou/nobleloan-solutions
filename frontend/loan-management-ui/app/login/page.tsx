@@ -1,9 +1,11 @@
 "use client";
 
+import { consumeReauthDestination } from "@/lib/reauthReturn";
+
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { authApi } from "@/services/api";
-import { AuthContext, useAuthState } from "@/hooks/useAuth";
+import { useAuthState } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/Button";
 import { FormGroup, Input, Alert } from "@/components/ui/Form";
 import Link from "next/link";
@@ -18,7 +20,7 @@ const BLUE = "#123B66";
 const YELLOW = "#F4C430";
 const LIGHT_YELLOW = "#FFF8D8";
 
-function LoginInner() {
+export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -34,7 +36,7 @@ function LoginInner() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const { login } = useAuthState();
+  const { login } = useAuthState(false);
   const router = useRouter();
 
   /*
@@ -162,7 +164,7 @@ function LoginInner() {
 
       login(res);
 
-      router.replace("/dashboard");
+      router.replace(consumeReauthDestination(res.userId));
     } catch (err: any) {
       setError(
         err?.message ||
@@ -570,19 +572,5 @@ function LoginInner() {
         </div>
       </div>
     </div>
-  );
-}
-
-/* ============================================================
-   PAGE
-   ============================================================ */
-
-export default function LoginPage() {
-  const auth = useAuthState();
-
-  return (
-    <AuthContext.Provider value={auth}>
-      <LoginInner />
-    </AuthContext.Provider>
   );
 }

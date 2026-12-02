@@ -1,4 +1,5 @@
 import { readAuditDeviceLabel } from "@/lib/auditDeviceLabel";
+import { captureReauthDestination, rememberReauthDestination } from "@/lib/reauthReturn";
 import { clearSensitiveClientState } from "@/lib/securityCleanup";
 import axios, {
   AxiosError,
@@ -194,7 +195,9 @@ API.interceptors.response.use(
               axios.isAxiosError(checkError) &&
               checkError.response?.status === 401
             ) {
+              const destination = captureReauthDestination();
               await clearSensitiveClientState();
+              rememberReauthDestination(destination);
               if (window.location.pathname !== "/login")
                 window.location.replace("/login");
             }

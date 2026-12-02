@@ -37,7 +37,7 @@ export default function DashboardLayout({
   }, [navigationOpen]);
 
   useSessionActivity(!auth.loading && Boolean(auth.user), () => {
-    void auth.logout();
+    void auth.logout(true);
   });
 
   /* ==========================================================
