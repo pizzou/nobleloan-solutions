@@ -47,11 +47,8 @@ public record CollectionCaseResponse(
                 l.getOutstandingBalance(), l.getTotalPaid(), l.getPrincipalPaid(),
                 l.getInterestPaid(), l.getManagementFeePaid(), l.getNextDueDate(),
                 l.getStartDate(), l.getImported(), borrower, contractDueDate, overdueFromDate);
-        BigDecimal aggregateOutstanding = l != null && l.getTotalRepayable() != null
-                ? l.getTotalRepayable().subtract(
-                        l.getTotalPaid() == null ? BigDecimal.ZERO : l.getTotalPaid())
-                        .max(BigDecimal.ZERO)
-                : c.getTotalOutstandingDecimal();
+        BigDecimal aggregateOutstanding = l == null
+                ? c.getTotalOutstandingDecimal() : FinancialPolicy.outstandingReceivables(l);
         return new CollectionCaseResponse(c.getId(), loan,
                 u == null ? null : new AgentSnapshot(u.getId(), u.getName()),
                 c.getBucket(), c.getStatus(), c.getPriority(), c.getDaysPastDue(),

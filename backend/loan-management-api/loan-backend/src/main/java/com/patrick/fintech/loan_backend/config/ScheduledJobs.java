@@ -673,20 +673,7 @@ public class ScheduledJobs {
                         return false;
                 }
 
-                BigDecimal principal = loan.getOutstandingBalanceDecimal();
-                BigDecimal interest = loan.getInterestOutstandingDecimal();
-                BigDecimal managementFee = loan.getManagementFeeOutstandingDecimal();
-                BigDecimal extensionFee = loan.getExtensionFeeOutstandingDecimal();
-                BigDecimal applicationFeeOutstanding = loan.getApplicationFeeDecimal()
-                                .subtract(loan.getApplicationFeePaidDecimal())
-                                .max(BigDecimal.ZERO);
-                BigDecimal penalties = loan.getPenaltiesAssessedDecimal()
-                                .subtract(loan.getPenaltiesPaidDecimal())
-                                .max(BigDecimal.ZERO);
-
-                return principal.add(interest).add(managementFee)
-                                .add(extensionFee).add(applicationFeeOutstanding).add(penalties)
-                                .compareTo(BigDecimal.ZERO) > 0;
+                return FinancialPolicy.outstandingReceivables(loan).signum() > 0;
         }
 
         /**

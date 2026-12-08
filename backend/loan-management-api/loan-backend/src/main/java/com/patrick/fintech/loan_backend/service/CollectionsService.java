@@ -248,24 +248,7 @@ public class CollectionsService {
                         collectionCase.setDaysPastDue(
                                         daysPastDue);
 
-                        /*
-                         * IMPORTANT:
-                         *
-                         * Your current implementation uses outstandingBalance
-                         * for overdueAmount.
-                         *
-                         * That is only correct if your Loan model defines the
-                         * entire outstanding balance as overdue.
-                         *
-                         * Since the exact Loan overdue-principal/interest fields
-                         * are not available here, we preserve the existing
-                         * behavior rather than inventing an entity property.
-                         */
-                        // A legacy loan stores principal in outstandingBalance; interest,
-                        // fees and penalties are separate. Collections must display the
-                        // aggregate receivable, not just the remaining principal.
-                        BigDecimal outstanding = money(loan.getTotalRepayable())
-                                        .subtract(money(loan.getTotalPaid())).max(ZERO);
+                        BigDecimal outstanding = FinancialPolicy.outstandingReceivables(loan);
 
                         collectionCase.setOverdueAmount(
                                         daysPastDue > 0 ? outstanding : ZERO);

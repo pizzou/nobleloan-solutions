@@ -834,7 +834,7 @@ export default function LoanListPage() {
           acc.receivables += loanReceivables(loan);
         }
 
-        if (loan.status === "ACTIVE" || loan.status === "RESTRUCTURED") {
+        if (loan.status === "ACTIVE") {
           acc.active += 1;
         }
 
@@ -842,7 +842,7 @@ export default function LoanListPage() {
           acc.overdue += 1;
         }
 
-        if (loan.status === "PENDING" || loan.status === "UNDER_REVIEW") {
+        if (loan.status === "PENDING") {
           acc.pending += 1;
         }
 

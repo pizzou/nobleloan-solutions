@@ -300,8 +300,7 @@ public class LegacyLoanCorrectionService {
             throw new IllegalArgumentException("Due date cannot be earlier than loan start date");
         loan.setNextDueDate(correctedDueDate);
         loan.setNextPaymentDate(correctedDueDate);
-        BigDecimal owed = money(loan.getTotalRepayableDecimal())
-                .subtract(money(loan.getTotalPaidDecimal()));
+        BigDecimal owed = FinancialPolicy.outstandingReceivables(loan);
         int days = owed.signum() > 0
                 ? FinancialPolicy.contractDaysOverdue(loan, LocalDate.now())
                 : 0;

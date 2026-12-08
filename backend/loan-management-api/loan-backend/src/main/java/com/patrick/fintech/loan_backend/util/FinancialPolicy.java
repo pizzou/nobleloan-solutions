@@ -8,6 +8,18 @@ import java.util.function.Function;
 
 public final class FinancialPolicy {
 
+        /** Remaining loan charges, independent of receipt amounts held as borrower credit. */
+        public static BigDecimal outstandingReceivables(com.patrick.fintech.loan_backend.model.Loan loan) {
+                return money(loan.getOutstandingBalanceDecimal().max(BigDecimal.ZERO)
+                                .add(loan.getInterestOutstandingDecimal().max(BigDecimal.ZERO))
+                                .add(loan.getManagementFeeOutstandingDecimal().max(BigDecimal.ZERO))
+                                .add(loan.getExtensionFeeOutstandingDecimal().max(BigDecimal.ZERO))
+                                .add(loan.getApplicationFeeDecimal().subtract(loan.getApplicationFeePaidDecimal())
+                                                .max(BigDecimal.ZERO))
+                                .add(loan.getPenaltiesAssessedDecimal().subtract(loan.getPenaltiesPaidDecimal())
+                                                .max(BigDecimal.ZERO)));
+        }
+
         /** First penalty date follows contractual maturity, never an installment due date. */
         public static LocalDate firstContractPenaltyDate(
                         com.patrick.fintech.loan_backend.model.Loan loan) {
