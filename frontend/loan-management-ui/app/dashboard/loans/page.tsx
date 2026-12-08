@@ -81,7 +81,7 @@ type LoanPageResponse = {
 type LoanDashboardResponse = {
   totalDisbursed?: number | string;
   totalCollected?: number | string;
-  historicalCollected?: number | string;
+  totalReceivables?: number | string;
   outstandingBalance?: number | string;
 
   activeLoans?: number | string;
@@ -98,7 +98,7 @@ type Summary = {
   pending: number;
   disbursed: number;
   collected: number;
-  historicalCollected: number;
+  receivables: number;
   outstanding: number;
 };
 
@@ -252,6 +252,22 @@ function EmptyState({ searching }: { searching: boolean }) {
    LOAN ROW
    ============================================================ */
 
+function loanReceivables(loan: Loan): number {
+  return toNumber(loan.outstandingBalance)
+    + Math.max(0, toNumber(loan.interestOutstanding))
+    + toNumber(loan.managementFeeOutstanding)
+    + toNumber(loan.extensionFeeOutstanding)
+    + Math.max(0, toNumber(loan.penaltiesAssessed) - toNumber(loan.penaltiesPaid))
+    + Math.max(0, toNumber(loan.applicationFee) - toNumber(loan.applicationFeePaid));
+}
+
+function isReceivableLoan(loan: Loan): boolean {
+  return ["ACTIVE", "DISBURSED", "OVERDUE", "DEFAULTED", "RESTRUCTURED"].includes(loan.status)
+    && Boolean(loan.disbursedAt || loan.imported || loan.importBatchId != null
+      || loan.internalNotes?.toLowerCase().includes("imported from legacy ledger")
+      || loan.notes?.toLowerCase().includes("imported from noble loan historical portfolio workbook"));
+}
+
 function LoanRow({
   loan,
   currency,
@@ -277,18 +293,7 @@ function LoanRow({
 
   const totalPaid = toNumber(loan.totalPaid);
 
-  const repayable = toNumber(loan.totalRepayable);
-
-  /*
-   * This is a presentation progress indicator only.
-   *
-   * Financial balances themselves are NOT recalculated here.
-   * They remain authoritative from the backend.
-   */
-  const progress =
-    repayable > 0
-      ? Math.min(100, Math.round((totalPaid / repayable) * 100))
-      : 0;
+  const receivables = loanReceivables(loan);
 
   const overdue = Number(loan.daysOverdue || 0);
 
@@ -470,17 +475,11 @@ function LoanRow({
           <div className="mt-1 text-[11px] text-slate-500">
             Principal balance (excludes accrued interest and fees)
           </div>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
-            <div
-              className="h-full rounded-full bg-teal-600 transition-all duration-500"
-              style={{
-                width: `${progress}%`,
-              }}
-            />
+          <div className="mt-2 text-xs font-semibold text-slate-700">
+            Total receivables: {formatCurrency(receivables, currency, locale)}
           </div>
-
           <div className="mt-1 text-xs font-semibold text-teal-800">
-            Paid: {formatCurrency(totalPaid, currency, locale)}
+            Recorded repayments: {formatCurrency(totalPaid, currency, locale)}
           </div>
           <div className="mt-1 text-[11px] text-slate-500">
             Principal{" "}
@@ -492,9 +491,6 @@ function LoanRow({
             Management fees paid:{" "}
             {formatCurrency(toNumber(loan.managementFeePaid), currency, locale)}
             {loan.imported ? " · Historical opening amounts included" : ""}
-          </div>
-          <div className="mt-1 text-[11px] text-slate-400">
-            {progress}% collected · Principal balance shown above
           </div>
         </div>
       </td>
@@ -830,9 +826,13 @@ export default function LoanListPage() {
 
         acc.disbursed += toNumber(loan.disbursedAmount);
 
-        acc.collected += toNumber(loan.totalPaid);
-
-        acc.outstanding += toNumber(loan.outstandingBalance);
+        if (loan.status !== "CANCELLED") {
+          acc.collected += toNumber(loan.totalPaid) + toNumber(loan.applicationFeePaid);
+        }
+        if (isReceivableLoan(loan)) {
+          acc.outstanding += toNumber(loan.outstandingBalance);
+          acc.receivables += loanReceivables(loan);
+        }
 
         if (loan.status === "ACTIVE" || loan.status === "RESTRUCTURED") {
           acc.active += 1;
@@ -855,7 +855,7 @@ export default function LoanListPage() {
         pending: 0,
         disbursed: 0,
         collected: 0,
-        historicalCollected: 0,
+        receivables: 0,
         outstanding: 0,
       },
     );
@@ -891,10 +891,10 @@ export default function LoanListPage() {
           ? toNumber(dashboard.totalCollected)
           : fallback.collected,
 
-      historicalCollected:
-        dashboard?.historicalCollected != null
-          ? toNumber(dashboard.historicalCollected)
-          : 0,
+      receivables:
+        dashboard?.totalReceivables != null
+          ? toNumber(dashboard.totalReceivables)
+          : fallback.receivables,
 
       outstanding:
         dashboard?.outstandingBalance != null
@@ -1046,11 +1046,13 @@ export default function LoanListPage() {
             <PortfolioMetric label={isScopedPageSummary ? "Matching loans" : "Total loans"} value={summary.totalLoans.toLocaleString(locale)} />
             <PortfolioMetric label="Disbursed" value={formatCurrency(summary.disbursed, currency, locale)} />
             <PortfolioMetric
-              label="Collected"
+              label="Recorded collections"
               value={formatCurrency(summary.collected, currency, locale)}
-              description={dashboard?.historicalCollected != null ? `Includes ${formatCurrency(summary.historicalCollected, currency, locale)} in legacy collections` : undefined}
+              description="Includes application fees and any unapplied receipts"
             />
-            <PortfolioMetric label="Outstanding" value={formatCurrency(summary.outstanding, currency, locale)} />
+            <PortfolioMetric label="Principal outstanding" value={formatCurrency(summary.outstanding, currency, locale)} />
+            <PortfolioMetric label="Total receivables" value={formatCurrency(summary.receivables, currency, locale)}
+              description="Principal plus outstanding interest, fees, and penalties" />
           </dl>
           <dl className="flex flex-wrap gap-x-6 gap-y-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm">
             <div className="flex items-baseline gap-2">
