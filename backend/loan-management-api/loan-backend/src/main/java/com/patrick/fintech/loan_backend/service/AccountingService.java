@@ -1067,6 +1067,11 @@ public class AccountingService {
                 }
         }
 
+        @Transactional(readOnly = true)
+        public BigDecimal postedPenaltyReceivable(Loan loan) {
+                return loanSpecificAccountBalance(loan, "1175");
+        }
+
         private BigDecimal loanSpecificAccountBalance(Loan loan, String accountCode) {
                 Organization org = loan.getOrganization();
                 ChartOfAccount receivable = account(org, accountCode);

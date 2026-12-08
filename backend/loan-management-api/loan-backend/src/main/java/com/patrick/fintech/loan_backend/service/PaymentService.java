@@ -2292,6 +2292,30 @@ public class PaymentService {
                 BigDecimal recordedUnpaid = roundMoney(safe(loan.getPenaltiesAssessedDecimal())
                                 .add(newAccrual).subtract(paid).max(ZERO));
                 BigDecimal formulaUnpaid = roundMoney(formulaAssessed.subtract(paid).max(ZERO));
+                if (recordedUnpaid.subtract(formulaUnpaid).compareTo(ONE_CENT) > 0
+                                && paid.signum() > 0 && loan.getId() != null) {
+                        // Imported paid totals can settle charges from before the replay window.
+                        // Only accept the alternative when live receipts and the ledger corroborate it.
+                        LocalDate firstChargeable = FinancialPolicy.firstContractPenaltyDate(loan);
+                        if (firstChargeable != null && !firstChargeable.isAfter(asOf)) {
+                                BigDecimal postedPaid = paymentTransactionRepo.findByLoanIdOrderByCreatedAtDesc(loan.getId())
+                                                .stream()
+                                                .filter(receipt -> receipt.getStatus() == PaymentTransaction.TransactionStatus.POSTED
+                                                                && !Boolean.TRUE.equals(receipt.getReversed()))
+                                                .filter(receipt -> receipt.getCreatedAt() == null
+                                                                || !receipt.getCreatedAt().toLocalDate().isBefore(firstChargeable))
+                                                .map(receipt -> safe(receipt.getPenaltyComponent()))
+                                                .reduce(ZERO, BigDecimal::add);
+                                BigDecimal replayUnpaid = roundMoney(formulaAssessed.subtract(postedPaid).max(ZERO));
+                                BigDecimal ledger = accountingService.postedPenaltyReceivable(loan);
+                                if (ledger != null && postedPaid.compareTo(paid) <= 0
+                                                && recordedUnpaid.subtract(replayUnpaid).abs().compareTo(ONE_CENT) <= 0
+                                                && recordedUnpaid.subtract(roundMoney(ledger.add(newAccrual))).abs()
+                                                                .compareTo(ONE_CENT) <= 0) {
+                                        return recordedUnpaid;
+                                }
+                        }
+                }
                 if (recordedUnpaid.subtract(formulaUnpaid).compareTo(ONE_CENT) > 0) {
                         throw new IllegalStateException(
                                         "Payment was not posted for " + loan.getReferenceNumber()

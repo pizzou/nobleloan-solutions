@@ -61,6 +61,22 @@ class PaymentServiceTest {
         @Mock
         private PaymentEventPublisher paymentEventPublisher;
 
+        @Mock
+        private com.patrick.fintech.loan_backend.repository.PaymentTransactionRepository paymentTransactionRepo;
+
+        @Test
+        void importedPaidPenaltyDoesNotOffsetLaterAccrualBackedByLedger() {
+                Loan loan = Loan.builder().id(103L).imported(true)
+                                .maturityDate(LocalDate.of(2026, 11, 24))
+                                .penaltiesAssessed(new BigDecimal("128709.68"))
+                                .penaltiesPaid(new BigDecimal("75000.00")).build();
+                when(accountingService.postedPenaltyReceivable(loan)).thenReturn(new BigDecimal("53709.68"));
+
+                assertThat(paymentService.unpaidPenaltyForPosting(
+                                loan, BigDecimal.ZERO, BigDecimal.ZERO, new BigDecimal("53709.68"),
+                                LocalDate.of(2026, 12, 8))).isEqualByComparingTo("53709.68");
+        }
+
         @InjectMocks
         private PaymentService paymentService;
 
