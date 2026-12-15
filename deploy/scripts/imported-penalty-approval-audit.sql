@@ -84,4 +84,28 @@ WHERE stored_unpaid - replay_less_all_paid > 0.01
    OR pending_reviews > 0
 ORDER BY pending_reviews DESC, reference_number;
 
+-- Show offsets as well as penalty receivables to distinguish duplicate
+-- accruals, migration opening balances, and actual payment activity.
+SELECT l.reference_number, je.id AS journal_id, je.entry_date,
+       je.source_type, je.source_id, a.code AS gl, jl.debit, jl.credit
+FROM loans l
+JOIN journal_entries je ON je.organization_id = l.organization_id
+JOIN journal_lines jl ON jl.journal_entry_id = je.id
+JOIN chart_of_accounts a ON a.id = jl.account_id
+WHERE l.organization_id = 1 AND l.deleted_at IS NULL
+  AND l.reference_number IN ('NLS-000075', 'NLS-000089', 'NLS-000093')
+  AND NOT COALESCE(je.reversed, false) AND je.recycle_loan_id IS NULL
+  AND (je.reference = l.reference_number OR je.source_id = 'LOAN:' || l.id
+       OR je.source_id LIKE 'LOAN:' || l.id || ':%'
+       OR (je.source_type = 'PENALTY_ACCRUAL' AND je.source_id LIKE l.id || '-%')
+       OR (je.source_type = 'PAYMENT_RECEIVED' AND EXISTS (
+           SELECT 1 FROM payment_transactions pt
+           WHERE pt.organization_id = l.organization_id AND pt.loan_id = l.id
+             AND je.source_id IN ('PAYTX:' || pt.id, pt.installment_id::text))))
+  AND EXISTS (
+      SELECT 1 FROM journal_lines penalty
+      JOIN chart_of_accounts account ON account.id = penalty.account_id
+      WHERE penalty.journal_entry_id = je.id AND account.code = '1175')
+ORDER BY l.reference_number, je.entry_date, je.id, a.code;
+
 ROLLBACK;
