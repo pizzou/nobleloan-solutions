@@ -391,7 +391,7 @@ public final class FinancialPolicy {
                         Function<LocalDate, BigDecimal> principalBalanceAtDate) {
 
                 if (currentOutstandingPrincipal == null
-                                || currentOutstandingPrincipal.signum() <= 0
+                                || currentOutstandingPrincipal.signum() < 0
                                 || firstChargeableDate == null
                                 || asOf == null
                                 || monthlyPenaltyRatePercent == null

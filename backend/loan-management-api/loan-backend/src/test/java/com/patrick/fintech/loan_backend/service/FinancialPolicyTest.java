@@ -11,6 +11,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class FinancialPolicyTest {
 
         @Test
+        void historicalPenaltyCanBeReplayedAfterPrincipalIsPaidOff() {
+                LocalDate first = LocalDate.of(2026, 11, 18);
+                BigDecimal penalty = FinancialPolicy.historicalDailyPenalty(
+                                BigDecimal.ZERO, first, first.plusDays(2), new BigDecimal("10"),
+                                date -> date.isBefore(first.plusDays(2)) ? new BigDecimal("5000000") : BigDecimal.ZERO);
+                org.junit.jupiter.api.Assertions.assertEquals(new BigDecimal("33333.33"), penalty);
+        }
+
+        @Test
         void platformRatesAreCentralized() {
                 assertEquals(
                                 new BigDecimal("5.00"),
