@@ -580,25 +580,20 @@ public class PaymentService {
                 long elapsedDays = calculateActualInterestDays(
                                 interestStartDateTime, now, firstInterestCalculation, loanId);
 
-                boolean cycleIsDue = !cycleDueDate.isAfter(today);
-
+                // A repayment covers the selected cycle's contractual charges even
+                // when it arrives early. Later cycles stay outside this allocation.
                 BigDecimal contractualMonthlyInterest = existingCycleInterestDue.signum() > 0
                                 ? existingCycleInterestDue
-                                : (cycleIsDue
-                                                ? FinancialPolicy.contractualMonthlyCharge(
-                                                                currentBalance,
-                                                                moneyRatePercent(loan.getInterestRateDecimal(),
-                                                                                MONTHLY_INTEREST_RATE))
-                                                : ZERO);
+                                : selectedCycleCharge(installment.getScheduledInterestDecimal(), currentBalance,
+                                                moneyRatePercent(loan.getInterestRateDecimal(), MONTHLY_INTEREST_RATE),
+                                                loan.getInterestOutstandingDecimal());
 
                 BigDecimal contractualMonthlyManagementFee = existingCycleManagementFeeDue.signum() > 0
                                 ? existingCycleManagementFeeDue
-                                : (cycleIsDue
-                                                ? FinancialPolicy.contractualMonthlyCharge(
-                                                                currentBalance,
-                                                                moneyRatePercent(loan.getManagementFeeRateDecimal(),
-                                                                                MONTHLY_MANAGEMENT_FEE_RATE))
-                                                : ZERO);
+                                : selectedCycleCharge(installment.getScheduledManagementFeeDecimal(), currentBalance,
+                                                moneyRatePercent(loan.getManagementFeeRateDecimal(),
+                                                                MONTHLY_MANAGEMENT_FEE_RATE),
+                                                loan.getManagementFeeOutstandingDecimal());
 
                 BigDecimal newlyAccruedInterest = existingCycleInterestDue.signum() > 0
                                 ? ZERO
@@ -747,7 +742,7 @@ public class PaymentService {
                                         managementSettled ? ZERO : row.getCycleManagementFeeRemainingDecimal(),
                                         interestSettled ? ZERO : row.getCycleInterestRemainingDecimal()));
                 }
-                LocalDate selectedChargeDate = cycleDueDate;
+                LocalDate selectedChargeDate = cycleDueDate.isAfter(today) ? today : cycleDueDate;
                 if (Boolean.TRUE.equals(loan.getImported()) && matured) {
                         // A matured imported loan may have verified contractual balances
                         // without a full installment schedule. All remaining contractual fees
@@ -764,9 +759,6 @@ public class PaymentService {
                                         .subtract(managementOnOtherRows).max(ZERO);
                         totalCycleInterestDue = interestAlreadyPaidThisCycle.add(remainingInterestBeforePayment);
                         totalCycleManagementFeeDue = managementFeeAlreadyPaidThisCycle.add(remainingManagementFeeBeforePayment);
-                        if (selectedChargeDate.isAfter(today)) {
-                                selectedChargeDate = today;
-                        }
                 }
                 // A stale installment balance cannot reopen a settled fee after maturity.
                 if (interestSettled) {
@@ -2279,6 +2271,15 @@ public class PaymentService {
         // ================================================================
         // TRANSACTION ID
         // ================================================================
+
+        private BigDecimal selectedCycleCharge(
+                        BigDecimal scheduled, BigDecimal principal, BigDecimal rate, BigDecimal outstanding) {
+                BigDecimal charge = roundMoney(safe(scheduled));
+                if (charge.signum() <= 0) {
+                        charge = FinancialPolicy.contractualMonthlyCharge(principal, rate);
+                }
+                return charge.min(roundMoney(safe(outstanding)).max(ZERO));
+        }
 
         BigDecimal unpaidPenaltyForPosting(
                         Loan loan, BigDecimal installmentUnpaid, BigDecimal newAccrual,
